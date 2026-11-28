@@ -1,5 +1,6 @@
 import type { AudioEngine } from '../audio/audio';
 import type { SaveData } from '../save/schema';
+import type { Replay } from '../sim/replay';
 
 export type ScreenId = 'title' | 'levels' | 'atelier' | 'bestiaire' | 'settings';
 
@@ -12,4 +13,6 @@ export interface AppApi {
   resumeRun(): void;
   persist(): void;
   applySettings(): void;
+  /** Revoir une partie enregistrée (fichier de rejeu vérifié). */
+  watchReplay(replay: Replay): void;
 }

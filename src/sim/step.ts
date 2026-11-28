@@ -4,6 +4,7 @@ import { updateProjectiles } from './projectiles';
 import { updateSpawners } from './spawn';
 import type { GameState } from './state';
 import { updateTowers } from './towers';
+import { recycleEvents } from './events';
 
 export const FIXED_DT = 1 / 60;
 
@@ -11,7 +12,9 @@ export const FIXED_DT = 1 / 60;
 export function step(state: GameState, dt: number = FIXED_DT): void {
   if (state.phase === 'choose' || state.phase === 'won' || state.phase === 'lost') return;
   state.time += dt;
-  for (const ab of Object.values(state.abilities)) if (ab.cooldown > 0) ab.cooldown = Math.max(0, ab.cooldown - dt);
+  const { eclat, rafale } = state.abilities;
+  if (eclat.cooldown > 0) eclat.cooldown = Math.max(0, eclat.cooldown - dt);
+  if (rafale.cooldown > 0) rafale.cooldown = Math.max(0, rafale.cooldown - dt);
   if (state.phase === 'prep') {
     state.countdown -= dt;
     if (state.countdown <= 0) startWave(state);
@@ -29,7 +32,7 @@ export function advance(state: GameState, seconds: number): void {
   const steps = Math.round(seconds / FIXED_DT);
   for (let i = 0; i < steps; i++) {
     step(state);
-    state.events.length = 0;
+    recycleEvents(state.events);
     if (state.phase === 'won' || state.phase === 'lost') break;
   }
 }

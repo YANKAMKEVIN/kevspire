@@ -9,9 +9,12 @@ import { loadSave, memoryStore, writeSave } from './save/save';
 import type { KeyValueStore } from './save/save';
 import type { SaveData } from './save/schema';
 import { createGame } from './sim/create';
+import { playReplayStart } from './sim/replay';
 import type { GameState } from './sim/state';
 import type { AppApi, ScreenId } from './ui/api';
-import { resultModal } from './ui/dialogs';
+import { playbackEndModal, resultModal } from './ui/dialogs';
+import { encodeReplay, replayFileName } from './save/replayFile';
+import type { Replay } from './sim/replay';
 import { h } from './ui/dom';
 import { renderAtelier, renderBestiaire, renderLevels, renderSettings, renderTitle } from './ui/screens';
 
@@ -51,6 +54,10 @@ export class App implements AppApi {
   private last = 0;
   private slowFrames = 0;
   private dprCap = 2;
+  private running = false;
+  private rafId = 0;
+  /** Images dessinées depuis le lancement (sert aux tests : rien ne tourne onglet caché). */
+  frames = 0;
 
   constructor(private canvas: HTMLCanvasElement, private ui: HTMLElement, private launch: LaunchOptions) {
     const loaded = loadSave(this.store);
@@ -62,7 +69,11 @@ export class App implements AppApi {
       if (document.hidden) {
         this.session?.autoPause();
         this.audio.suspend();
-      } else this.audio.resume();
+        this.stopLoop();
+      } else {
+        this.audio.resume();
+        this.startLoop();
+      }
     });
     const unlock = () => this.audio.unlock();
     window.addEventListener('pointerdown', unlock, { passive: true });
@@ -79,7 +90,8 @@ export class App implements AppApi {
     ]);
     this.applySettings();
     this.resize();
-    requestAnimationFrame((t) => this.loop(t));
+    (window as unknown as { __kevspire?: unknown }).__kevspire = { app: this, session: null };
+    this.startLoop();
     if (this.launch.level !== null) this.startLevel(this.launch.level);
     else this.go('title');
   }
@@ -118,10 +130,40 @@ export class App implements AppApi {
 
   // ------------------------------------------------------------------ partie
 
-  private beginSession(state: GameState, fresh: boolean): void {
+  /** Revoir une partie enregistrée (fichier de rejeu) : la progression n'est jamais modifiée. */
+  watchReplay(replay: Replay): void {
+    this.beginSession(playReplayStart(replay), false, replay);
+  }
+
+  /** Propose le rejeu au téléchargement (fichier JSON à joindre à un signalement de bug). */
+  downloadReplay(replay: Replay): void {
+    const blob = new Blob([encodeReplay(replay, __APP_VERSION__)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = h('a', { href: url, download: replayFileName(replay) });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  private beginSession(state: GameState, fresh: boolean, playback?: Replay): void {
     this.endSession();
     this.canvas.style.visibility = 'visible';
+    if (playback) {
+      this.session = new GameSession(state, this.renderer, this.canvas, this.ui, this.save, this.audio, {
+        finished: (s) => setTimeout(() => {
+          if (this.session?.state === s) this.ui.append(playbackEndModal(s, () => this.watchReplay(playback), () => this.go('settings')));
+        }, 600),
+        quit: () => this.go('settings'),
+        restart: () => this.watchReplay(playback),
+        checkpoint: () => undefined,
+        exportReplay: () => this.downloadReplay(playback),
+      }, { bot: false, speed: this.launch.speed, showIntro: false, playback });
+      (window as unknown as { __kevspire?: unknown }).__kevspire = { app: this, session: this.session };
+      return;
+    }
     this.session = new GameSession(state, this.renderer, this.canvas, this.ui, this.save, this.audio, {
+      exportReplay: (r) => this.downloadReplay(r),
       finished: (s) => this.onFinished(s),
       quit: (s) => {
         this.save.run = s.phase === 'won' || s.phase === 'lost' ? null : this.save.run;
@@ -158,7 +200,8 @@ export class App implements AppApi {
     },
     () => next && this.startLevel(next.id),
     () => this.startLevel(state.levelId),
-    () => this.go('levels'));
+    () => this.go('levels'),
+    () => { if (this.session) this.downloadReplay(this.session.replay); });
     setTimeout(() => {
       if (this.session?.state === state) {
         this.ui.append(modal);
@@ -175,15 +218,31 @@ export class App implements AppApi {
     this.renderer.resize(w, hgt, Math.min(window.devicePixelRatio || 1, this.dprCap));
   }
 
-  private loop(t: number): void {
+  /** Boucle d'affichage : arrêtée onglet caché (batterie), reprise sans saut de temps. */
+  private startLoop(): void {
+    if (this.running || document.hidden) return;
+    this.running = true;
+    this.last = 0;
+    this.rafId = requestAnimationFrame(this.tick);
+  }
+
+  private stopLoop(): void {
+    this.running = false;
+    cancelAnimationFrame(this.rafId);
+  }
+
+  /** Fonction liée une fois pour toutes : aucune fermeture allouée par image. */
+  private readonly tick = (t: number): void => {
+    if (!this.running) return;
     const dt = this.last ? Math.min(0.1, (t - this.last) / 1000) : 1 / 60;
     this.last = t;
+    this.frames++;
     if (this.session) {
       this.session.frame(dt);
       this.adaptQuality(dt);
     }
-    requestAnimationFrame((n) => this.loop(n));
-  }
+    this.rafId = requestAnimationFrame(this.tick);
+  };
 
   /** Qualité « auto » : si le téléphone peine, on baisse la résolution et les particules. */
   private adaptQuality(dt: number): void {

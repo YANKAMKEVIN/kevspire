@@ -5,6 +5,7 @@ import { UPGRADES, nextRankCost } from '../meta/upgrades';
 import type { AppApi } from './api';
 import { assetUrl, clear, h } from './dom';
 import { icon } from './icons';
+import { replayPanel } from './replayPanel';
 
 const BIOME_LABEL = { crepuscule: 'Crépuscule', nuit: 'Nuit', orage: 'Orage d’aube' } as const;
 const ENEMY_SPRITE: Record<string, string> = { mereBrume: 'mere_brume' };
@@ -182,6 +183,7 @@ export function renderSettings(root: HTMLElement, api: AppApi): void {
           slider('Effets sonores', s.sfx, (v) => { s.sfx = v; }),
           h('div', { class: 'panel reglage' }, h('label', {}, 'Qualité graphique'), qBox),
           h('div', { class: 'panel reglage' }, h('label', {}, 'Vibrations'), haptic),
+          replayPanel(api),
         ),
       ),
     ),

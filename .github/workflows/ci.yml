@@ -24,6 +24,8 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
+      - name: Équilibrage joué par le bot (aucun niveau impossible, fragile ou trivial)
+        run: npm run balance -- --check
       - run: npm run build
       - uses: actions/upload-artifact@v4
         with:
@@ -45,6 +47,15 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npm run e2e
+      - name: Mesure de perf (travail par image, allocations)
+        if: always()
+        run: cat test-results/perf.json || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mesure-perf
+          path: test-results/perf.json
+          if-no-files-found: ignore
       - if: failure()
         uses: actions/upload-artifact@v4
         with:

@@ -11,7 +11,12 @@ function modal(testid: string, ...children: (HTMLElement | null)[]): HTMLElement
   return h('div', { class: 'voile', 'data-testid': testid }, h('div', { class: 'panel modale' }, ...children));
 }
 
-export function pauseModal(onResume: () => void, onRestart: () => void, onQuit: () => void): HTMLElement {
+/** Bouton « Exporter le rejeu » (pour signaler un bug : le fichier rejoue la partie à l'identique). */
+function exportButton(onExport: () => void): HTMLElement {
+  return h('button', { class: 'btn secondaire', 'data-testid': 'exporter-rejeu', onClick: onExport }, 'Exporter le rejeu');
+}
+
+export function pauseModal(onResume: () => void, onRestart: () => void, onQuit: () => void, onExport?: () => void): HTMLElement {
   return modal('pause-modale',
     h('h3', {}, 'Pause'),
     h('p', {}, 'Les Brumâmes attendent… pas pour toujours.'),
@@ -19,6 +24,7 @@ export function pauseModal(onResume: () => void, onRestart: () => void, onQuit: 
       h('button', { class: 'btn', 'data-testid': 'continuer', onClick: onResume }, icon('play'), 'Continuer'),
       h('button', { class: 'btn secondaire', onClick: onRestart }, 'Recommencer'),
       h('button', { class: 'btn secondaire', 'data-testid': 'quitter', onClick: onQuit }, 'Quitter (partie sauvegardée)'),
+      onExport ? exportButton(onExport) : null,
     ));
 }
 
@@ -31,7 +37,7 @@ export interface ResultInfo {
   hasNext: boolean;
 }
 
-export function resultModal(state: GameState, info: ResultInfo, onNext: () => void, onRetry: () => void, onMenu: () => void): HTMLElement {
+export function resultModal(state: GameState, info: ResultInfo, onNext: () => void, onRetry: () => void, onMenu: () => void, onExport?: () => void): HTMLElement {
   const starsRow = h('div', { class: 'grosses-etoiles' });
   for (let i = 0; i < 3; i++) {
     const st = icon('star', i < info.stars ? 'ico on' : 'ico');
@@ -56,6 +62,7 @@ export function resultModal(state: GameState, info: ResultInfo, onNext: () => vo
       info.won && info.hasNext ? h('button', { class: 'btn', 'data-testid': 'suivant', onClick: onNext }, icon('play'), 'Niveau suivant') : null,
       h('button', { class: info.won && info.hasNext ? 'btn secondaire' : 'btn', 'data-testid': 'rejouer', onClick: onRetry }, 'Rejouer'),
       h('button', { class: 'btn secondaire', 'data-testid': 'menu', onClick: onMenu }, 'Carte des niveaux'),
+      onExport ? exportButton(onExport) : null,
     ));
 }
 
@@ -102,4 +109,16 @@ export function banner(title: string, sub: string): HTMLElement {
   const el = h('div', { class: 'bandeau' }, h('span', {}, sub), h('b', {}, title));
   setTimeout(() => el.remove(), 2300);
   return el;
+}
+
+/** Fin d'un rejeu regardé : rien n'est enregistré dans la progression. */
+export function playbackEndModal(state: GameState, onAgain: () => void, onBack: () => void): HTMLElement {
+  const outcome = state.phase === 'won' ? 'Victoire' : state.phase === 'lost' ? 'Défaite' : 'Rejeu arrêté en cours de partie';
+  return modal('fin-rejeu',
+    h('h3', {}, 'Fin du rejeu'),
+    h('p', {}, `${outcome} · vies du Cœur ${state.lives}/${state.maxLives}. Ta progression n’a pas changé.`),
+    h('div', { class: 'pile' },
+      h('button', { class: 'btn', 'data-testid': 'revoir', onClick: onAgain }, icon('play'), 'Revoir'),
+      h('button', { class: 'btn secondaire', 'data-testid': 'retour-reglages', onClick: onBack }, 'Retour aux réglages'),
+    ));
 }

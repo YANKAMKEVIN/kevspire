@@ -77,15 +77,19 @@ export class Background {
       g.fillRect(0, 0, W, H);
     }
     if (style.stars) {
+      // Opacité par globalAlpha : aucune chaîne de couleur construite par étoile et par image.
+      g.fillStyle = 'rgb(255,250,235)';
       for (const s of this.stars) {
-        const a = 0.35 + 0.35 * Math.sin(time * 1.7 + s.p);
-        g.fillStyle = `rgba(255,250,235,${a})`;
+        g.globalAlpha = 0.35 + 0.35 * Math.sin(time * 1.7 + s.p);
         g.fillRect(s.x * W, s.y * H, 1.6, 1.6);
       }
+      g.globalAlpha = 1;
     }
     if (this.flash > 0) {
-      g.fillStyle = `rgba(230,220,255,${this.flash * 0.22})`;
+      g.fillStyle = 'rgb(230,220,255)';
+      g.globalAlpha = this.flash * 0.22;
       g.fillRect(0, 0, W, H);
+      g.globalAlpha = 1;
     }
   }
 

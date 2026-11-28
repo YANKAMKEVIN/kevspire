@@ -5,6 +5,17 @@ import type { Camera } from './camera';
 import type { ParticleSystem } from './particles';
 import type { TurretAnim } from './towerArt';
 
+/** Textes « +N » des primes, construits une fois par montant (une chaîne neuve par Brumâme sinon). */
+const BOUNTY_TEXT = new Map<number, string>();
+function bountyText(n: number): string {
+  let t = BOUNTY_TEXT.get(n);
+  if (t === undefined) {
+    t = `+${n}`;
+    BOUNTY_TEXT.set(n, t);
+  }
+  return t;
+}
+
 /** Traduit les événements de la simulation en effets visuels. */
 export class Fx {
   readonly turret = new Map<number, TurretAnim>();
@@ -58,14 +69,14 @@ export class Fx {
         break;
       }
       case 'chain':
-        P.spawn('chain', 0, 0, { life: 0.16, points: ev.points.slice() });
+        P.spawn('chain', 0, 0, { life: 0.16, points: ev.points });
         for (let i = 2; i + 1 < ev.points.length; i += 2) P.burst(ev.points[i] as number, ev.points[i + 1] as number, this.n(4), 'violet', 120, 6, 0.3);
         break;
       case 'kill': {
         const big = ENEMIES[ev.kind].boss === true;
         P.burst(ev.x, ev.y, this.n(big ? 60 : 12), 'violet', big ? 300 : 150, big ? 16 : 9, big ? 1.2 : 0.55);
         P.burst(ev.x, ev.y, this.n(big ? 20 : 5), 'cyan', 90, 6, 0.8);
-        P.spawn('text', ev.x, ev.y + 18, { vy: 46, life: 0.9, size: big ? 24 : 15, color: 'gold', text: `+${ev.bounty}`, drag: 1.5 });
+        P.spawn('text', ev.x, ev.y + 18, { vy: 46, life: 0.9, size: big ? 24 : 15, color: 'gold', text: bountyText(ev.bounty), drag: 1.5 });
         if (big) this.cam.addShake(10);
         break;
       }

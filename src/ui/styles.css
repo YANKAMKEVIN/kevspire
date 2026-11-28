@@ -123,3 +123,12 @@ input[type=range] { width: 150px; accent-color: var(--or); }
 .choix { display: flex; gap: 6px; }
 .choix button { padding: 8px 12px; border-radius: 10px; font-weight: 800; background: rgba(255,255,255,.08); }
 .choix button.on { background: var(--or); color: #3a1d10; }
+.cache { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.rejeux { flex-wrap: wrap; }
+.rejeux label small { display: block; font-weight: 600; opacity: .75; margin-top: 4px; font-size: 13px; }
+.rejeux .btn { min-height: 44px; padding: 0 16px; font-size: 15px; }
+.rejeu-resultat { flex-basis: 100%; display: flex; flex-direction: column; gap: 6px; }
+.rejeu-resultat:empty { display: none; }
+.rejeu-resultat[data-etat="fidele"] b { color: var(--or); }
+.rejeu-resultat[data-etat="divergent"] b, .rejeu-resultat[data-etat="refuse"] b { color: var(--corail); }
+.rejeu-resultat .btn { align-self: flex-start; margin-top: 6px; }

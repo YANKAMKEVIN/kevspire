@@ -16,6 +16,7 @@ npm run dev        # puis ouvrir l'adresse affichée (aussi depuis un téléphon
 - **Glisser** : faire défiler la tour. Molette sur ordinateur.
 - **Éclat d'aube** : touche le bouton puis la zone à frapper (étourdit et brûle). **Rafale** : fait redescendre les grimpeurs d'un étage et repousse les volants.
 - **Appeler la vague en avance** rapporte de l'or.
+- **Pause › Exporter le rejeu** (ou en fin de partie) : télécharge un petit fichier qui rejoue la partie à l'identique, à joindre à un signalement de bug. **Réglages › Rejeux › Ouvrir un rejeu** le vérifie (fidèle, divergent ou refusé) et permet de **revoir la partie** à l'écran, sans toucher à la progression.
 - Après chaque vague, **choisis le nouvel étage** parmi 3 : Atelier (+25 % de cadence), Belvédère (+18 % de portée), Rempart de ronces (grimpeurs ralentis), Comptoir (+20 or par vague), Sanctuaire (+1 vie par vague).
 
 ### Contenu
@@ -33,12 +34,13 @@ npm run dev        # puis ouvrir l'adresse affichée (aussi depuis un téléphon
 | Commande | Rôle |
 |---|---|
 | `npm run typecheck` | TypeScript strict (`noUncheckedIndexedAccess`, etc.) |
-| `npm run lint` | ESLint, fichiers limités à 450 lignes (pas de fichier-dieu) |
-| `npm test` | 126 tests Vitest, dont **la campagne entière jouée par le bot** |
-| `npm run e2e` | Playwright sur un Pixel 7 émulé : parcours joueur au doigt + campagne complète dans le vrai jeu |
+| `npm run lint` | ESLint, fichiers limités à 400 lignes (pas de fichier-dieu) |
+| `npm test` | 220 tests Vitest, dont **la campagne entière jouée par le bot** et son **rejeu à l'identique** |
+| `npm run balance` | Audit d'équilibrage headless : chaque niveau gagné par le bot sur 5 graines, perdu par un joueur passif ou paresseux (`-- --check` échoue sinon, lancé en CI). `-- 9 --graines=50` : balayage plus large, pour information |
+| `npm run e2e` | Playwright sur un Pixel 7 émulé : parcours joueur, **gestes tactiles réels** (poser, améliorer, vendre, faire défiler), onglet caché, résolution plafonnée, campagne complète dans le vrai jeu, **export, vérification et visionnage d'un rejeu**, **mesure de perf** (travail par image et allocations pendant le niveau 9, chiffres dans `test-results/perf.json`) (`PW_PORT` pour changer de port) |
 | `npm run verify` | Tout ce qui précède sauf l'e2e |
 
-La CI GitHub Actions bloque sur le typage, le lint, les tests, le build et les tests de bout en bout.
+La CI GitHub Actions bloque sur le typage, le lint, les tests, l'audit d'équilibrage, le build et les tests de bout en bout.
 
 ## Architecture
 
@@ -57,11 +59,20 @@ src/
 ```
 
 - **Simulation** : état 100 % JSON (reprise de partie exacte), pas fixe de 1/60 s, événements consommés par le rendu et l'audio.
-- **Sauvegarde** : enveloppe `{sum, data}`, migration v1 → v2 testée, repli automatique sur la copie de secours, partie en cours sauvegardée à chaque vague.
-- **Perf mobile** : réserve de particules sans allocation, halos pré-rendus, images WebP redimensionnées, résolution plafonnée et **qualité auto** qui baisse résolution et effets si le téléphone peine, pause automatique en arrière-plan.
+- **Rejeu déterministe** (`sim/replay.ts`) : chaque commande du joueur est une donnée horodatée en pas de simulation ; `playReplay` rejoue une partie depuis son état de départ et `verifyReplay` compare l'empreinte finale. La session en cours expose son journal (`window.__kevspire.session.replay`) ; le fichier exporté (`save/replayFile.ts`) est validé champ par champ à la relecture (fichier abîmé, trafiqué, trop long : refusé ou signalé, jamais de plantage).
+- **Sauvegarde** : enveloppe `{sum, data}`, migration v1 → v2 testée, repli automatique sur la copie de secours, partie en cours sauvegardée à chaque vague et validée champ par champ à la lecture (`save/runCheck.ts`), sauvegarde illisible mise en quarantaine plutôt qu'écrasée, stockage plein ou indisponible géré.
+- **Perf mobile** : réserves de projectiles, de Brumâmes, de particules et des événements fréquents (tirs, impacts, éclairs : aucun objet alloué par occurrence, vérifié par les tests), boucle de simulation et de rendu sans allocation par image, halos pré-rendus, images WebP redimensionnées, résolution plafonnée et **qualité auto** qui baisse résolution et effets si le téléphone peine, pause automatique et boucle d'affichage arrêtée en arrière-plan.
 
 ## Direction artistique
 
 Illustration peinte « crépuscule chaleureux » : bois miel, laiton et pierre crème pour la tour et les Gardiens, encre indigo et yeux cyan pour les Brumâmes. Les images ont été générées avec Codex à partir d'une bible de style commune (voir `tools/art/`), puis optimisées par `npm run assets <dossier>`.
 
 Polices : Fraunces (titres) et Nunito (interface), embarquées.
+
+## Notes d'équilibrage pour Kevin
+
+Ces constats sont mesurés par le bot ; rien n'a été rééquilibré sans ton accord.
+
+- **Niveau 9 (L'Aube ou rien)** : c'est le seul niveau serré. Sur les 5 graines de la CI, le bot gagne toujours, mais avec parfois **2 vies sur 20**. Sur un balayage de 50 graines (`npm run balance -- 9 --graines=50`), il **perd 7 parties sur 50**, toutes à la **dernière vague** (vague 8) ; les vies restantes des victoires vont de 1 à 13. Les niveaux 7 et 8 restent confortables (20 graines : 20 victoires sur 20, au moins 16 et 9 vies).
+- Le bot joue une stratégie fixe et simple, pas comme un humain : c'est un signal de difficulté, pas une preuve. À toi de dire si cette dernière vague doit rester un vrai mur ou être adoucie (moins de Mère-Brume, plus d'or, une vie de plus…).
+
