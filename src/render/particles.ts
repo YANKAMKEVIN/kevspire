@@ -33,9 +33,6 @@ export interface Particle {
   points: number[];
 }
 
-/** Tracé vide partagé (jamais modifié) : évite un tableau neuf par particule. */
-const NO_POINTS: number[] = [];
-
 /** Réserve de particules sans allocation en cours de partie (perf mobile). */
 export class ParticleSystem {
   private pool: Particle[] = [];
@@ -79,7 +76,10 @@ export class ParticleSystem {
     p.gravity = o.gravity ?? 0;
     p.drag = o.drag ?? 0;
     p.text = o.text ?? '';
-    p.points = o.points ?? NO_POINTS;
+    // Copie du tracé dans le tableau propre à la particule : l'événement d'origine
+    // retourne à sa réserve et sera réécrit.
+    p.points.length = 0;
+    if (o.points) for (let i = 0; i < o.points.length; i++) p.points.push(o.points[i] as number);
     return p;
   }
 

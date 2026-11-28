@@ -2,6 +2,7 @@ import type { AbilityKind, TowerKind } from '../core/types';
 import { fnv1a } from '../core/math';
 import { build, callWave, chooseFloor, sell, upgrade, useAbility } from './commands';
 import type { CommandResult } from './commands';
+import { recycleEvents } from './events';
 import type { GameState } from './state';
 import { FIXED_DT, step } from './step';
 
@@ -91,7 +92,7 @@ function stepUntil(state: GameState, tick: number): void {
   while (tickOf(state) < tick) {
     const before = state.time;
     step(state);
-    state.events.length = 0;
+    recycleEvents(state.events);
     if (state.time === before) throw new ReplayDivergence(`partie bloquée (${state.phase}) au pas ${tickOf(state)}, attendu ${tick}`);
   }
 }
@@ -102,7 +103,7 @@ export function playReplay(replay: Replay): GameState {
   for (const { tick, cmd } of replay.entries) {
     stepUntil(state, tick);
     const r = execute(state, cmd);
-    state.events.length = 0;
+    recycleEvents(state.events);
     if (!r.ok) throw new ReplayDivergence(`commande ${cmd.c} refusée au pas ${tick} (${r.reason})`);
   }
   if (state.phase === 'prep' || state.phase === 'wave') stepUntil(state, replay.endTick);

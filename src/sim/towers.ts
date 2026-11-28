@@ -6,6 +6,7 @@ import type { TowerLevelStats } from '../data/towers';
 import { damageEnemy, findEnemy, isAir, isTargetable, slowEnemy } from './enemies';
 import { acquireProjectile } from './pool';
 import type { Enemy, GameState, Tower } from './state';
+import { acquireChain, emitPulse, emitShot } from './events';
 
 const SLOW_DURATION = 1.6;
 const CHAIN_FALLOFF = 0.85;
@@ -109,14 +110,16 @@ function pulse(state: GameState, slot: number, s: EffectiveStats): boolean {
     slowEnemy(e, s.slow, SLOW_DURATION);
     damageEnemy(state, e, s.damage, 'givre');
   }
-  if (any) state.events.push({ type: 'pulse', slot, radius: s.radius });
+  if (any) emitPulse(state, slot, s.radius);
   return any;
 }
 
 function chain(state: GameState, tower: Tower, s: EffectiveStats, first: Enemy): void {
   chainHit.length = 0;
-  // Le tracé part dans l'événement (consommé par le rendu) : seule allocation, une par décharge.
-  const points: number[] = [s.x, s.y];
+  // Le tracé est écrit dans un événement de la réserve (le rendu en garde une copie).
+  const ev = acquireChain();
+  const points = ev.points;
+  points.push(s.x, s.y);
   let current: Enemy | null = first;
   let dmg = s.damage;
   for (let n = 0; n < s.targets && current; n++) {
@@ -138,7 +141,7 @@ function chain(state: GameState, tower: Tower, s: EffectiveStats, first: Enemy):
     }
     current = next;
   }
-  state.events.push({ type: 'chain', points });
+  state.events.push(ev);
 }
 
 function updatePhare(state: GameState, tower: Tower, s: EffectiveStats, dt: number): void {
@@ -184,7 +187,7 @@ export function updateTowers(state: GameState, dt: number): void {
     if (!target) continue;
     tower.aim = Math.atan2(target.y - s.y, target.x - s.x);
     tower.cooldown = 1 / s.rate;
-    state.events.push({ type: 'shot', slot, kind: tower.kind });
+    emitShot(state, slot, tower.kind);
     if (tower.kind === 'baliste') {
       fireBolt(state, s, target);
       if (s.targets > 1) {

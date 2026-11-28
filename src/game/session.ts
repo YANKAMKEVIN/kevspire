@@ -17,6 +17,7 @@ import { buildRadial, towerPanel } from '../ui/buildMenu';
 import { banner, floorChoiceModal, lumiDialogue, newEnemyModal, pauseModal } from '../ui/dialogs';
 import { h } from '../ui/dom';
 import { Hud } from '../ui/hud';
+import { recycleEvents } from '../sim/events';
 
 export interface SessionHooks {
   /** Partie terminée (victoire ou défaite). */
@@ -149,7 +150,7 @@ export class GameSession {
     try {
       for (const ev of events) this.onEvent(ev);
     } finally {
-      events.length = 0;
+      recycleEvents(events);
       this.spareEvents = events;
       this.consuming = false;
     }

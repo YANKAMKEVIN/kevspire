@@ -2,6 +2,7 @@ import { dist2 } from '../core/math';
 import { damageEnemy, findEnemy, isAir, isTargetable } from './enemies';
 import { releaseProjectile } from './pool';
 import type { GameState, Projectile } from './state';
+import { emitExplosion, emitHit } from './events';
 
 const BOLT_HIT_RADIUS = 14;
 
@@ -20,7 +21,7 @@ function updateBolt(state: GameState, p: Projectile, dt: number): void {
     p.alive = false;
     if (target) {
       damageEnemy(state, target, p.damage, p.damageType);
-      state.events.push({ type: 'hit', x: target.x, y: target.y, damageType: p.damageType, big: false });
+      emitHit(state, target.x, target.y, p.damageType, false);
     }
     return;
   }
@@ -43,7 +44,7 @@ function updateShell(state: GameState, p: Projectile, dt: number): void {
     if (!isTargetable(e) || isAir(e)) continue;
     if (dist2(p.tx, p.ty, e.x, e.y) <= r2) damageEnemy(state, e, p.damage, p.damageType);
   }
-  state.events.push({ type: 'explosion', x: p.tx, y: p.ty, radius: p.radius });
+  emitExplosion(state, p.tx, p.ty, p.radius);
 }
 
 export function updateProjectiles(state: GameState, dt: number): void {

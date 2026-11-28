@@ -5,6 +5,7 @@ import { CENTER_X, FLOOR_H, WALL_LEFT, WALL_RIGHT, heartY, slotX, slotY, towerTo
 import { releaseEnemy } from './pool';
 import { spawnEnemy } from './spawn';
 import type { Enemy, GameState } from './state';
+import { emitKill } from './events';
 
 const PLANEUR_SLEEP = 5;
 const BOSS_BROOD_INTERVAL = 5;
@@ -20,7 +21,7 @@ export function damageEnemy(state: GameState, e: Enemy, amount: number, type: Da
     state.gold += def.bounty;
     state.stats.goldEarned += def.bounty;
     state.stats.kills++;
-    state.events.push({ type: 'kill', x: e.x, y: e.y, kind: e.kind, bounty: def.bounty });
+    emitKill(state, e.x, e.y, e.kind, def.bounty);
     return true;
   }
   return false;
