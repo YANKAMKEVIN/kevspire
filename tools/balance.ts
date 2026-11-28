@@ -3,6 +3,7 @@
  *   npm run balance            → rapport de tous les niveaux
  *   npm run balance -- 4       → un seul niveau
  *   npm run balance -- --check → code de sortie 1 si un niveau est impossible, fragile, trivial ou non déterministe
+ *   npm run balance -- 9 --graines=50 → balayage plus large (information : la CI garde 5 graines)
  */
 import { auditLevel } from '../src/bot/balance';
 import { runLevelWithBot } from '../src/bot/run';
@@ -12,7 +13,9 @@ const args = process.argv.slice(2);
 const check = args.includes('--check');
 const onlyArg = args.find((a) => /^\d+$/.test(a));
 const only = onlyArg ? Number(onlyArg) : null;
-const seeds = [1, 2, 3, 4, 5];
+const seedArg = args.find((a) => a.startsWith('--graines='));
+const seedCount = seedArg ? Math.max(1, Math.min(500, Number(seedArg.slice('--graines='.length)) || 5)) : 5;
+const seeds = Array.from({ length: seedCount }, (_, i) => i + 1);
 
 let bad = 0;
 for (const l of LEVELS) {
