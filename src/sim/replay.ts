@@ -71,7 +71,12 @@ export function executeRecorded(state: GameState, cmd: Command, log?: ReplayEntr
   return r;
 }
 
-const clone = (s: GameState): GameState => JSON.parse(JSON.stringify({ ...s, events: [] })) as GameState;
+function clone(s: GameState): GameState {
+  const c = JSON.parse(JSON.stringify({ ...s, events: [] })) as GameState;
+  // JSON transforme Infinity en null : l'Ascension infinie retrouve son nombre de vagues illimité.
+  if (c.endless) c.totalWaves = Number.POSITIVE_INFINITY;
+  return c;
+}
 
 /** Commence l'enregistrement d'une partie à partir de son état actuel. */
 export function startRecording(state: GameState): Replay {
@@ -95,6 +100,11 @@ function stepUntil(state: GameState, tick: number): void {
     recycleEvents(state.events);
     if (state.time === before) throw new ReplayDivergence(`partie bloquée (${state.phase}) au pas ${tickOf(state)}, attendu ${tick}`);
   }
+}
+
+/** Copie de l'état de départ d'un enregistrement (pour le revoir sans toucher l'original). */
+export function playReplayStart(replay: Replay): GameState {
+  return clone(replay.start);
 }
 
 /** Rejoue un enregistrement et renvoie l'état final. Lève ReplayDivergence si une commande échoue. */

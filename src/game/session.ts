@@ -9,7 +9,7 @@ import { attachGestures } from '../input/gestures';
 import type { Renderer } from '../render/renderer';
 import type { SaveData } from '../save/schema';
 import { slotAvailable } from '../sim/commands';
-import { executeRecorded, finishRecording, startRecording } from '../sim/replay';
+import { executeRecorded, finishRecording, startRecording, tickOf } from '../sim/replay';
 import type { Command, Replay } from '../sim/replay';
 import type { GameEvent, GameState } from '../sim/state';
 import { FIXED_DT, step } from '../sim/step';
@@ -18,6 +18,7 @@ import { banner, floorChoiceModal, lumiDialogue, newEnemyModal, pauseModal } fro
 import { h } from '../ui/dom';
 import { Hud } from '../ui/hud';
 import { recycleEvents } from '../sim/events';
+import { snapshotReplay } from '../save/replayFile';
 
 export interface SessionHooks {
   /** Partie terminée (victoire ou défaite). */
@@ -27,12 +28,16 @@ export interface SessionHooks {
   restart(levelId: number): void;
   /** Point de sauvegarde (début de vague, choix d'étage). */
   checkpoint(state: GameState): void;
+  /** Le joueur exporte le rejeu de la partie (arrêté sur l'état actuel). */
+  exportReplay(replay: Replay): void;
 }
 
 export interface SessionOptions {
   bot: boolean;
   speed: number;
   showIntro: boolean;
+  /** Revoir une partie enregistrée : les commandes du rejeu sont rejouées, le joueur regarde. */
+  playback?: Replay;
 }
 
 const SLOT_TOUCH_RADIUS = 52;
@@ -57,6 +62,8 @@ export class GameSession {
   /** Événements en cours de traitement (double tampon : aucune allocation par image). */
   private spareEvents: GameEvent[] = [];
   private consuming = false;
+  /** Prochaine commande à rejouer (mode « revoir »). */
+  private cursor = 0;
   /** Enregistrement de la partie depuis son ouverture (rejouable avec playReplay, utile pour reproduire un bug). */
   readonly replay: Replay;
 
@@ -79,6 +86,7 @@ export class GameSession {
       toggleSpeed: () => {
         this.speed = this.speed >= 3 ? 1 : this.speed + 1;
         this.hud.setSpeed(this.speed);
+    if (opts.playback) this.hud.setHint('Rejeu : tu regardes une partie enregistrée');
         this.audio.play('click');
       },
       ability: (kind) => this.onAbility(kind),
@@ -97,7 +105,7 @@ export class GameSession {
     this.renderer.cam.y = -230;
     this.renderer.cam.focusTop(state.floors.length);
     this.audio.setTheme(this.biome);
-    if (opts.showIntro && !opts.bot && !state.endless && state.waveIndex === 0) {
+    if (opts.showIntro && !this.auto && !state.endless && state.waveIndex === 0) {
       this.showModal(lumiDialogue(getLevel(state.levelId).intro, () => this.closeModal()));
     }
   }
@@ -105,6 +113,11 @@ export class GameSession {
   destroy(): void {
     this.detach();
     this.uiRoot.replaceChildren();
+  }
+
+  /** Partie jouée sans le joueur (bot ou rejeu) : ni présentation ni fenêtre de choix. */
+  private get auto(): boolean {
+    return this.opts.bot || this.opts.playback !== undefined;
   }
 
   get blocked(): boolean {
@@ -120,6 +133,7 @@ export class GameSession {
       let n = 0;
       while (this.acc >= FIXED_DT && n < MAX_STEPS_PER_FRAME) {
         if (this.opts.bot) this.runBot();
+        else if (this.opts.playback && this.runPlayback(this.opts.playback)) break;
         step(s);
         this.acc -= FIXED_DT;
         n++;
@@ -140,6 +154,22 @@ export class GameSession {
     if (this.botTimer > 0) return;
     this.botTimer = 0.25;
     botTick(this.state, [], this.replay.entries);
+  }
+
+  /** Rejoue les commandes dues à ce pas ; vrai quand l'enregistrement est terminé. */
+  private runPlayback(replay: Replay): boolean {
+    const now = tickOf(this.state);
+    const list = replay.entries;
+    for (let e = list[this.cursor]; e && e.tick <= now; e = list[++this.cursor]) {
+      executeRecorded(this.state, e.cmd, this.replay.entries);
+      this.consumeEvents();
+    }
+    if (this.ended || this.cursor < list.length || now < replay.endTick) return this.ended;
+    // Rejeu exporté en cours de partie : on s'arrête là où il s'arrêtait.
+    this.ended = true;
+    finishRecording(this.replay, this.state);
+    this.hooks.finished(this.state);
+    return true;
   }
 
   private consumeEvents(): void {
@@ -190,7 +220,7 @@ export class GameSession {
   }
 
   private maybeIntroduce(kind: EnemyKind): void {
-    if (this.save.seenEnemies.includes(kind)) return;
+    if (this.opts.playback || this.save.seenEnemies.includes(kind)) return;
     this.save.seenEnemies.push(kind);
     if (this.opts.bot) return;
     this.audio.play('open');
@@ -200,6 +230,10 @@ export class GameSession {
   // ------------------------------------------------------------------ entrées
 
   private cmd(command: Command): boolean {
+    if (this.opts.playback) {
+      this.audio.play('deny');
+      return false;
+    }
     const r = executeRecorded(this.state, command, this.replay.entries);
     this.audio.play(r.ok ? 'click' : 'deny');
     return r.ok;
@@ -223,7 +257,7 @@ export class GameSession {
 
   private onTap(sx: number, sy: number): void {
     this.audio.unlock();
-    if (this.blocked) return;
+    if (this.blocked || this.opts.playback) return;
     const rect = this.canvas.getBoundingClientRect();
     const w = this.renderer.cam.toWorld(sx - rect.left, sy - rect.top);
     if (this.targeting) {
@@ -324,7 +358,7 @@ export class GameSession {
   }
 
   private openFloorChoice(): void {
-    if (this.opts.bot) return;
+    if (this.auto) return;
     this.audio.play('open');
     this.showModal(floorChoiceModal(this.state.floorChoices, (i) => {
       executeRecorded(this.state, { c: 'chooseFloor', index: i }, this.replay.entries);
@@ -342,6 +376,7 @@ export class GameSession {
       () => { this.paused = false; this.closeModal(); },
       () => { this.paused = false; this.hooks.restart(this.state.levelId); },
       () => { this.paused = false; this.hooks.quit(this.state); },
+      () => this.hooks.exportReplay(snapshotReplay(this.replay, this.state)),
     ));
   }
 
