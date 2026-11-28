@@ -33,6 +33,18 @@ export interface Particle {
   points: number[];
 }
 
+/** Couleurs CSS construites une fois (sinon une chaîne neuve par particule et par image). */
+const RGB = Object.fromEntries(Object.entries(COLORS).map(([k, v]) => [k, `rgb(${v})`])) as Record<ColorId, string>;
+const FONTS = new Map<number, string>();
+function textFont(px: number): string {
+  let f = FONTS.get(px);
+  if (f === undefined) {
+    f = `800 ${px}px Nunito, sans-serif`;
+    FONTS.set(px, f);
+  }
+  return f;
+}
+
 /** Réserve de particules sans allocation en cours de partie (perf mobile). */
 export class ParticleSystem {
   private pool: Particle[] = [];
@@ -120,7 +132,7 @@ export class ParticleSystem {
       if (!p.active || p.kind !== 'smoke') continue;
       const t = p.life / p.maxLife;
       g.globalAlpha = 0.35 * t;
-      g.fillStyle = `rgb(${COLORS[p.color]})`;
+      g.fillStyle = RGB[p.color];
       g.beginPath();
       g.arc(cam.toScreenX(p.x), cam.toScreenY(p.y), p.size * s, 0, Math.PI * 2);
       g.fill();
@@ -139,7 +151,7 @@ export class ParticleSystem {
         g.drawImage(sprite, sx - r / 2, sy - r / 2, r, r);
       } else if (p.kind === 'spark') {
         g.globalAlpha = t;
-        g.strokeStyle = `rgb(${COLORS[p.color]})`;
+        g.strokeStyle = RGB[p.color];
         g.lineWidth = Math.max(1, p.size * s * 0.25);
         g.beginPath();
         g.moveTo(sx, sy);
@@ -148,7 +160,7 @@ export class ParticleSystem {
       } else if (p.kind === 'ring') {
         const r = (p.size + (1 - t) * p.grow) * s;
         g.globalAlpha = t * 0.8;
-        g.strokeStyle = `rgb(${COLORS[p.color]})`;
+        g.strokeStyle = RGB[p.color];
         g.lineWidth = 3 * s * t + 1;
         g.beginPath();
         g.arc(sx, sy, r, 0, Math.PI * 2);
@@ -162,11 +174,11 @@ export class ParticleSystem {
       if (!p.active || p.kind !== 'text') continue;
       const t = p.life / p.maxLife;
       g.globalAlpha = Math.min(1, t * 2);
-      g.font = `800 ${Math.round(p.size * s)}px Nunito, sans-serif`;
+      g.font = textFont(Math.round(p.size * s));
       g.textAlign = 'center';
       g.lineWidth = 4;
       g.strokeStyle = 'rgba(27,35,64,0.9)';
-      g.fillStyle = `rgb(${COLORS[p.color]})`;
+      g.fillStyle = RGB[p.color];
       const sx = cam.toScreenX(p.x);
       const sy = cam.toScreenY(p.y);
       g.strokeText(p.text, sx, sy);
@@ -178,9 +190,9 @@ export class ParticleSystem {
   /** Éclair en zigzag entre les points (régénéré à chaque image pour qu'il crépite). */
   private drawChain(g: CanvasRenderingContext2D, cam: Camera, p: Particle, t: number): void {
     const pts = p.points;
-    for (const pass of [0, 1]) {
+    for (let pass = 0; pass < 2; pass++) {
       g.globalAlpha = pass === 0 ? 0.45 * t : t;
-      g.strokeStyle = pass === 0 ? `rgb(${COLORS.violet})` : `rgb(${COLORS.white})`;
+      g.strokeStyle = pass === 0 ? RGB.violet : RGB.white;
       g.lineWidth = (pass === 0 ? 7 : 2.2) * cam.scale;
       g.beginPath();
       for (let i = 0; i + 3 < pts.length; i += 2) {
