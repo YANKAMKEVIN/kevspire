@@ -1,0 +1,8 @@
+{
+  "$comment": "Kit mobile : source de l'icône = l'illustration de l'écran titre (public/assets/fond_titre.webp), recadrée sur la Flèche et son Cœur d'Aube. appId et nom : capacitor.config.json.",
+  "icon": {
+    "background": "public/assets/fond_titre.webp",
+    "backgroundCrop": { "left": 0, "top": 400, "width": 900, "height": 900 },
+    "color": "#1b2340"
+  }
+}

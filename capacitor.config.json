@@ -1,0 +1,15 @@
+{
+  "appId": "dev.kevin.kevspire",
+  "appName": "Kevspire",
+  "webDir": "dist",
+  "backgroundColor": "#1b2340",
+  "loggingBehavior": "debug",
+  "android": {
+    "backgroundColor": "#1b2340",
+    "allowMixedContent": false,
+    "captureInput": false
+  },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "disable", "hidden": true }
+  }
+}

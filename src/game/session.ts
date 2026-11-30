@@ -271,6 +271,7 @@ export class GameSession implements KeyHost {
 
   get cam(): Camera { return this.renderer.cam; }
   get busy(): boolean { return this.blocked || this.ended; }
+  get isOver(): boolean { return this.ended; }
   get watching(): boolean { return this.opts.playback !== undefined; }
   callWave(): void { this.cmd({ c: 'callWave' }); }
   ability(kind: 'eclat' | 'rafale'): void { this.onAbility(kind); }
