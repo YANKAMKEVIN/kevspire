@@ -192,7 +192,13 @@ export class App implements AppApi {
         this.persist();
         this.go('levels');
       },
-      restart: (id) => this.startLevel(id),
+      restart: (id) => {
+        // Corrigé : « Recommencer » abandonne la partie. Sans cet effacement, quitter avant la
+        // première vague de la nouvelle partie laissait « Reprendre » rouvrir l'ancienne.
+        this.save.run = null;
+        this.persist();
+        this.startLevel(id);
+      },
       checkpoint: (s) => {
         this.save.run = JSON.parse(JSON.stringify({ ...s, events: [] })) as GameState;
         this.persist();

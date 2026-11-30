@@ -82,3 +82,31 @@ test('une sauvegarde corrompue ne casse pas le jeu', async ({ page }) => {
   await page.getByTestId('jouer').click();
   await expect(page.getByTestId('niveau-1')).toBeEnabled();
 });
+
+test('« Recommencer » abandonne la partie : « Reprendre » ne rouvre jamais l’ancienne', async ({ page }) => {
+  await page.getByTestId('jouer').click();
+  await page.getByTestId('niveau-1').click();
+  await page.getByTestId('dialogue').click();
+  await tapSlot(page, 0);
+  await page.getByTestId('construire-baliste').click();
+  await page.getByTestId('construire-baliste').click();
+  await page.getByTestId('appel-vague').click();
+  await page.getByTestId('compris').click();
+  await expect(page.getByTestId('vague')).toHaveText('1/6');
+
+  // La partie est sauvegardée au début de la vague ; on la recommence, puis on quitte tout de suite.
+  await page.getByTestId('pause').click();
+  await page.getByRole('button', { name: 'Recommencer' }).click();
+  await page.getByTestId('dialogue').click();
+  const etat = () => page.evaluate(() => (window as unknown as { __kevspire: { session: { state: { phase: string; slots: unknown[] } } } }).__kevspire.session.state);
+  expect(await etat()).toMatchObject({ phase: 'prep', slots: expect.not.arrayContaining([expect.anything()]) });
+  await page.getByTestId('pause').click();
+  await page.getByTestId('quitter').click();
+  await page.getByTestId('retour').click();
+  await expect(page.getByTestId('ecran-titre')).toBeVisible();
+  await expect(page.getByTestId('reprendre')).toHaveCount(0);
+  // Rechargée, la sauvegarde ne la propose pas non plus.
+  await page.reload();
+  await expect(page.getByTestId('ecran-titre')).toBeVisible();
+  await expect(page.getByTestId('reprendre')).toHaveCount(0);
+});
