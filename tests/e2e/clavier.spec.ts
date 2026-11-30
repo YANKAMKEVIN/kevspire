@@ -115,6 +115,8 @@ test('au clavier : Échap annule la visée, puis ouvre et ferme la pause', async
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('dialogue')).toHaveCount(0);
   await page.keyboard.press('v');
+  // Attendre la fiche : un Échap trop tôt ouvrirait la pause (la Brumâme n'est pas encore apparue).
+  await expect(page.getByTestId('compris')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('nouvelle-brumame')).toHaveCount(0);
   await page.keyboard.press('&');

@@ -56,6 +56,12 @@ jobs:
           name: mesure-perf
           path: test-results/perf.json
           if-no-files-found: ignore
+      - name: TEMPORAIRE captures en base64 (diagnostic)
+        if: failure()
+        run: |
+          for f in $(find test-results -name '*-diff.png' -o -name '*-actual.png' | grep -v retry | head -6); do
+            echo "=== $f"; convert "$f" -resize 60% -quality 70 jpg:- | base64 -w0; echo
+          done
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
