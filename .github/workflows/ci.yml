@@ -61,7 +61,7 @@ jobs:
         run: |
           npx playwright test visuel bureau --update-snapshots=all --retries=0 --trace off || true
           for f in $(find tests/e2e/captures -name '*.png' | sort); do
-            echo "=== $f"; base64 -w0 "$f"; echo
+            echo "=== $f"; base64 -w 900 "$f"; echo "=== fin"
           done
       - if: failure()
         uses: actions/upload-artifact@v4

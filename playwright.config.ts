@@ -16,7 +16,11 @@ export default defineConfig({
     baseURL: `http://localhost:${port}`,
     trace: 'off',
     // En local (conteneur), on réutilise le Chromium préinstallé ; en CI, celui de Playwright.
-    launchOptions: process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {},
+    // Rendu du texte sans hinting : les captures de référence ne dépendent pas des réglages de police de la machine.
+    launchOptions: {
+      args: ['--font-render-hinting=none'],
+      ...(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}),
+    },
   },
   webServer: {
     command: `npx vite preview --port ${port} --strictPort`,

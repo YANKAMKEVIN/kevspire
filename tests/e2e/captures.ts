@@ -9,6 +9,8 @@ import type { Page } from '@playwright/test';
 export const HIDE_LIVE = '#game, .lucioles { visibility: hidden !important; } .bandeau { display: none !important; }';
 
 export async function shot(page: Page, name: string): Promise<void> {
+  // Souris hors de l'interface : aucun survol ne change l'image.
+  await page.mouse.move(0, 0);
   // Masque posé le temps de la capture seulement : un canvas caché ne reçoit plus les touchers.
   await page.evaluate(async (css) => {
     const el = document.createElement('style');
