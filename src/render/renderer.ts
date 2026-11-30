@@ -26,6 +26,8 @@ export interface Overlay {
   /** Aperçu de portée pendant le choix d'une tourelle. */
   previewRange: number;
   targeting: boolean;
+  /** Visée au clavier : réticule au centre de l'écran, là où Entrée frappe. */
+  reticle?: boolean;
 }
 
 /** Dessine une image complète de la partie sur un canvas 2D. */
@@ -103,7 +105,7 @@ export class Renderer {
     this.bg.drawClouds(g, cam, style, 1);
     this.drawRange(state, overlay);
     this.drawIndicators(state);
-    if (overlay.targeting) this.drawTargetingHint();
+    if (overlay.targeting) this.drawTargetingHint(overlay.reticle === true);
   }
 
   private drawSlots(v: TowerView, state: GameState, overlay: Overlay): void {
@@ -232,9 +234,21 @@ export class Renderer {
     g.fillText(String(count), x, y + dir * 28 + 4);
   }
 
-  private drawTargetingHint(): void {
+  private drawTargetingHint(reticle: boolean): void {
     const g = this.g;
     g.fillStyle = 'rgba(255,200,87,0.10)';
     g.fillRect(0, 0, this.cam.viewW, this.cam.viewH);
+    if (!reticle) return;
+    const x = this.cam.viewW / 2;
+    const y = this.cam.viewH / 2;
+    g.strokeStyle = 'rgba(255,224,138,0.95)';
+    g.lineWidth = 3;
+    g.beginPath();
+    g.arc(x, y, 34, 0, Math.PI * 2);
+    g.moveTo(x - 50, y); g.lineTo(x - 18, y);
+    g.moveTo(x + 18, y); g.lineTo(x + 50, y);
+    g.moveTo(x, y - 50); g.lineTo(x, y - 18);
+    g.moveTo(x, y + 18); g.lineTo(x, y + 50);
+    g.stroke();
   }
 }

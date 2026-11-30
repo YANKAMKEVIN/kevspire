@@ -45,6 +45,13 @@ export class Camera {
     this.targetY = clamp(towerTop(floors) + 240 - this.worldViewH, b.min, b.max);
   }
 
+  /** Centre l'écran sur une altitude (balcon choisi au clavier). */
+  focusOn(worldY: number, floors: number): void {
+    const b = this.bounds(floors);
+    this.velocity = 0;
+    this.targetY = clamp(worldY - this.worldViewH / 2, b.min, b.max);
+  }
+
   dragBy(dyScreen: number, floors: number): void {
     const b = this.bounds(floors);
     this.y = clamp(this.y + dyScreen / this.scale, b.min - 40, b.max + 40);

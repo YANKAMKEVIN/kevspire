@@ -48,6 +48,11 @@ export class Hud {
   private abilities: Record<'eclat' | 'rafale', ReturnType<typeof abilityButton>>;
   private lastGold = -1;
   private lastLives = -1;
+  /** Dernières valeurs écrites : le DOM n'est touché (et aucune chaîne construite) que si elles changent. */
+  private lastWave = -1;
+  private lastPrep = -1;
+  private lastCall = -1;
+  private readonly lastAbility = { eclat: { rest: -2, ring: -1, ready: -1 }, rafale: { rest: -2, ring: -1, ready: -1 } };
   private hint: HTMLElement;
 
   constructor(handlers: HudHandlers) {
@@ -65,7 +70,7 @@ export class Hud {
       eclat: abilityButton('eclat', () => handlers.ability('eclat')),
       rafale: abilityButton('rafale', () => handlers.ability('rafale')),
     };
-    this.hint = h('div', { class: 'indice', style: 'display:none' });
+    this.hint = h('div', { class: 'indice', 'data-testid': 'indice', role: 'status', 'aria-live': 'polite', style: 'display:none' });
     this.root = h('div', { class: 'hud', style: 'position:absolute;inset:0;pointer-events:none' },
       h('div', { class: 'hud-haut' },
         this.goldPill, this.livesPill, h('div', { class: 'pastille vague' }, icon('wave'), this.wave),
@@ -88,6 +93,7 @@ export class Hud {
 
   setSpeed(speed: number): void {
     setText(this.speedBtn, `×${speed}`);
+    this.speedBtn.setAttribute('aria-label', `Vitesse ×${speed}`);
   }
 
   setTargeting(active: boolean): void {
@@ -106,30 +112,60 @@ export class Hud {
       this.lastLives = state.lives;
       setText(this.lives, String(state.lives));
     }
-    const total = Number.isFinite(state.totalWaves) ? `/${state.totalWaves}` : '';
-    const shown = Math.min(state.waveIndex + (state.phase === 'prep' ? 1 : 1), Number.isFinite(state.totalWaves) ? state.totalWaves : 9999);
-    setText(this.wave, `${shown}${total}`);
-    const prep = state.phase === 'prep';
-    this.callBtn.style.visibility = prep ? 'visible' : 'hidden';
-    if (prep) {
-      if (state.waveIndex === 0) {
-        setText(this.callMain, 'Lancer la vague');
-        setText(this.callSub, 'quand tu es prêt');
-      } else {
-        const bonus = Math.min(EARLY_CALL_MAX, Math.floor(state.countdown * EARLY_CALL_GOLD_PER_SEC));
-        setText(this.callMain, `Vague dans ${Math.ceil(state.countdown)} s`);
-        setText(this.callSub, bonus > 0 ? `Appeler maintenant : +${bonus} or` : 'Appeler maintenant');
-      }
+    const finite = Number.isFinite(state.totalWaves);
+    const shown = Math.min(state.waveIndex + 1, finite ? state.totalWaves : 9999);
+    if (shown !== this.lastWave) {
+      this.lastWave = shown;
+      setText(this.wave, finite ? `${shown}/${state.totalWaves}` : String(shown));
     }
-    for (const kind of ['eclat', 'rafale'] as const) {
-      const ab = state.abilities[kind];
-      const ui = this.abilities[kind];
-      const ready = ab.cooldown <= 0;
+    const prep = state.phase === 'prep';
+    if (Number(prep) !== this.lastPrep) {
+      this.lastPrep = Number(prep);
+      this.lastCall = -1;
+      this.callBtn.style.visibility = prep ? 'visible' : 'hidden';
+    }
+    if (prep) this.updateCall(state);
+    for (const kind of ['eclat', 'rafale'] as const) this.updateAbility(state, kind);
+  }
+
+  /** Bouton d'appel : texte refait seulement quand la seconde ou le bonus affichés changent. */
+  private updateCall(state: GameState): void {
+    const secs = state.waveIndex === 0 ? 0 : Math.ceil(state.countdown);
+    const bonus = state.waveIndex === 0 ? 0 : Math.min(EARLY_CALL_MAX, Math.floor(state.countdown * EARLY_CALL_GOLD_PER_SEC));
+    const key = secs * 10_000 + bonus;
+    if (key === this.lastCall) return;
+    this.lastCall = key;
+    if (state.waveIndex === 0) {
+      setText(this.callMain, 'Lancer la vague');
+      setText(this.callSub, 'quand tu es prêt');
+      return;
+    }
+    setText(this.callMain, `Vague dans ${secs} s`);
+    setText(this.callSub, bonus > 0 ? `Appeler maintenant : +${bonus} or` : 'Appeler maintenant');
+  }
+
+  /** Anneau de recharge : arrondi au pixel près (inutile de réécrire l'attribut à chaque image). */
+  private updateAbility(state: GameState, kind: 'eclat' | 'rafale'): void {
+    const ab = state.abilities[kind];
+    const ui = this.abilities[kind];
+    const last = this.lastAbility[kind];
+    const ready = ab.cooldown <= 0;
+    const readyKey = (ready ? 1 : 0) + (state.phase === 'wave' ? 2 : 0);
+    if (readyKey !== last.ready) {
+      last.ready = readyKey;
       ui.el.classList.toggle('charge', !ready);
       ui.el.classList.toggle('pret', ready && state.phase === 'wave');
-      ui.ring.setAttribute('stroke-dashoffset', String(RING * (ab.cooldown / ab.maxCooldown)));
-      setText(ui.rest, ready ? '' : `${Math.ceil(ab.cooldown)}`);
       ui.rest.style.display = ready ? 'none' : 'block';
+    }
+    const ring = Math.round(RING * (ab.cooldown / ab.maxCooldown));
+    if (ring !== last.ring) {
+      last.ring = ring;
+      ui.ring.setAttribute('stroke-dashoffset', String(ring));
+    }
+    const rest = ready ? -1 : Math.ceil(ab.cooldown);
+    if (rest !== last.rest) {
+      last.rest = rest;
+      setText(ui.rest, rest < 0 ? '' : String(rest));
     }
   }
 

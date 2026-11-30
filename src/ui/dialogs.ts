@@ -3,12 +3,21 @@ import { ENEMIES } from '../data/enemies';
 import { FLOORS } from '../data/floors';
 import type { GameState } from '../sim/state';
 import { assetUrl, h } from './dom';
+import { trapFocus } from './focus';
 import { icon } from './icons';
 
 const ENEMY_SPRITE: Partial<Record<EnemyKind, string>> = { mereBrume: 'mere_brume' };
 
+let dialogId = 0;
+
+/** Fenêtre modale : rôle de dialogue nommé par son titre, focus gardé à l'intérieur. */
 function modal(testid: string, ...children: (HTMLElement | null)[]): HTMLElement {
-  return h('div', { class: 'voile', 'data-testid': testid }, h('div', { class: 'panel modale' }, ...children));
+  const title = children.find((c) => c?.tagName === 'H3');
+  if (title) title.id = `titre-fenetre-${++dialogId}`;
+  const el = h('div', { class: 'voile', 'data-testid': testid, role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': title?.id },
+    h('div', { class: 'panel modale' }, ...children));
+  trapFocus(el);
+  return el;
 }
 
 /** Bouton « Exporter le rejeu » (pour signaler un bug : le fichier rejoue la partie à l'identique). */
@@ -25,7 +34,16 @@ export function pauseModal(onResume: () => void, onRestart: () => void, onQuit: 
       h('button', { class: 'btn secondaire', onClick: onRestart }, 'Recommencer'),
       h('button', { class: 'btn secondaire', 'data-testid': 'quitter', onClick: onQuit }, 'Quitter (partie sauvegardée)'),
       onExport ? exportButton(onExport) : null,
-    ));
+    ),
+    shortcuts());
+}
+
+/** Aide-mémoire du clavier (masqué sur écran tactile, voir styles.css). */
+function shortcuts(): HTMLElement {
+  const k = (t: string) => h('kbd', {}, t);
+  return h('p', { class: 'raccourcis', 'data-testid': 'raccourcis' },
+    k('←'), k('→'), ' balcons · ', k('↑'), k('↓'), ' défiler · ', k('V'), ' vague · ', k('1'), ' Éclat · ', k('2'), ' Rafale · ',
+    k('F'), ' vitesse · ', k('P'), ' ou ', k('Échap'), ' pause');
 }
 
 export interface ResultInfo {
@@ -82,11 +100,18 @@ export function floorChoiceModal(choices: FloorKind[], onPick: (i: number) => vo
 }
 
 export function lumiDialogue(text: string, onDone: () => void): HTMLElement {
-  const el = h('div', { class: 'dialogue', 'data-testid': 'dialogue' },
-    h('img', { src: assetUrl('gardienne'), alt: 'Lumi' }),
+  // Toute la bulle est un bouton : un toucher, Entrée ou Espace font continuer.
+  const el = h('div', { class: 'dialogue', 'data-testid': 'dialogue', role: 'button', tabindex: '0', 'aria-label': `Lumi : ${text} Continuer` },
+    h('img', { src: assetUrl('gardienne'), alt: '' }),
     h('div', { class: 'panel bulle' }, h('div', { class: 'qui' }, 'Lumi'), text, h('span', { class: 'suite' }, 'Touche pour continuer')),
   );
   el.addEventListener('click', (e) => {
+    e.stopPropagation();
+    onDone();
+  });
+  el.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
     e.stopPropagation();
     onDone();
   });

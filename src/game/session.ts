@@ -1,21 +1,22 @@
 import type { AudioEngine } from '../audio/audio';
-import { botTick, unlockedTowers } from '../bot/bot';
-import type { BiomeId, EnemyKind, TowerKind } from '../core/types';
-import { dist2 } from '../core/math';
-import { ENDLESS_ID, getLevel } from '../data/levels';
-import { slotPos } from '../data/geometry';
-import { TOWERS } from '../data/towers';
+import { botTick } from '../bot/bot';
+import type { BiomeId, EnemyKind } from '../core/types';
+import { getLevel } from '../data/levels';
 import { attachGestures } from '../input/gestures';
-import type { Renderer } from '../render/renderer';
+import { attachKeyboard } from '../input/keyboard';
+import type { Camera } from '../render/camera';
+import type { Overlay, Renderer } from '../render/renderer';
 import type { SaveData } from '../save/schema';
-import { slotAvailable } from '../sim/commands';
 import { executeRecorded, finishRecording, startRecording, tickOf } from '../sim/replay';
 import type { Command, Replay } from '../sim/replay';
 import type { GameEvent, GameState } from '../sim/state';
 import { FIXED_DT, step } from '../sim/step';
-import { buildRadial, towerPanel } from '../ui/buildMenu';
 import { banner, floorChoiceModal, lumiDialogue, newEnemyModal, pauseModal } from '../ui/dialogs';
 import { h } from '../ui/dom';
+import { openDialog } from '../ui/focus';
+import { handleKey } from './keys';
+import type { KeyHost } from './keys';
+import { focusSlotMenu, slotAt, slotMenu, slotScreen } from './slots';
 import { Hud } from '../ui/hud';
 import { recycleEvents } from '../sim/events';
 import { snapshotReplay } from '../save/replayFile';
@@ -40,11 +41,10 @@ export interface SessionOptions {
   playback?: Replay;
 }
 
-const SLOT_TOUCH_RADIUS = 52;
 const MAX_STEPS_PER_FRAME = 24;
 
 /** Une partie en cours : boucle de simulation, entrées tactiles, HUD et fenêtres. */
-export class GameSession {
+export class GameSession implements KeyHost {
   readonly biome: BiomeId;
   speed = 1;
   paused = false;
@@ -54,10 +54,15 @@ export class GameSession {
   private layer: HTMLElement;
   private popup: HTMLElement | null = null;
   private modal: HTMLElement | null = null;
-  private selected = -1;
+  selected = -1;
   private preview = 0;
   private targeting = false;
+  /** Visée lancée au clavier : Entrée frappe au centre de l'écran (réticule affiché). */
+  private keyTargeting = false;
+  /** Calque d'aide au dessin, réutilisé à chaque image (aucune allocation). */
+  private readonly overlay: Overlay = { selectedSlot: -1, previewRange: 0, targeting: false, reticle: false };
   private detach: () => void;
+  private detachKeys: () => void;
   private ended = false;
   /** Événements en cours de traitement (double tampon : aucune allocation par image). */
   private spareEvents: GameEvent[] = [];
@@ -83,15 +88,12 @@ export class GameSession {
     this.hud = new Hud({
       pause: () => this.openPause(),
       callWave: () => this.cmd({ c: 'callWave' }),
-      toggleSpeed: () => {
-        this.speed = this.speed >= 3 ? 1 : this.speed + 1;
-        this.hud.setSpeed(this.speed);
-    if (opts.playback) this.hud.setHint('Rejeu : tu regardes une partie enregistrée');
-        this.audio.play('click');
-      },
+      toggleSpeed: () => this.toggleSpeed(),
       ability: (kind) => this.onAbility(kind),
     });
     this.hud.setSpeed(this.speed);
+    // Corrigé : ce rappel n'apparaissait qu'en changeant de vitesse pendant le rejeu.
+    if (opts.playback) this.hud.setHint('Rejeu : tu regardes une partie enregistrée');
     this.layer = h('div', { class: 'couche-jeu', style: 'position:absolute;inset:0;pointer-events:none' });
     this.uiRoot.replaceChildren(this.hud.root, this.layer);
     this.detach = attachGestures(canvas, {
@@ -101,6 +103,7 @@ export class GameSession {
       tap: (x, y) => this.onTap(x, y),
       wheel: (dy) => { this.renderer.cam.targetY -= dy / this.renderer.cam.scale; },
     });
+    this.detachKeys = attachKeyboard(window, () => this.targeting, (a) => { this.audio.unlock(); handleKey(a, this); });
     this.renderer.particles.clear();
     this.renderer.cam.y = -230;
     this.renderer.cam.focusTop(state.floors.length);
@@ -112,6 +115,7 @@ export class GameSession {
 
   destroy(): void {
     this.detach();
+    this.detachKeys();
     this.uiRoot.replaceChildren();
   }
 
@@ -143,7 +147,9 @@ export class GameSession {
       if (n >= MAX_STEPS_PER_FRAME) this.acc = 0;
     }
     this.renderer.update(this.blocked ? dt * 0.3 : dt, s, this.biome);
-    this.renderer.draw(s, this.biome, { selectedSlot: this.selected, previewRange: this.preview, targeting: this.targeting });
+    const o = this.overlay;
+    o.selectedSlot = this.selected; o.previewRange = this.preview; o.targeting = this.targeting; o.reticle = this.keyTargeting;
+    this.renderer.draw(s, this.biome, o);
     this.hud.update(s);
     this.audio.setIntensity(s.phase === 'wave' ? Math.min(1, 0.4 + s.enemies.length / 40) : 0.1);
     if (this.popup && this.selected >= 0) this.positionPopup();
@@ -196,6 +202,7 @@ export class GameSession {
         break;
       case 'waveEnd':
         this.layer.append(banner(`+${ev.bonus} or`, 'Vague repoussée'));
+        if (this.targeting) this.setTargeting(false, false); // la visée ne survit pas à la vague
         if (this.state.phase === 'choose') this.openFloorChoice();
         break;
       case 'grow':
@@ -249,10 +256,48 @@ export class GameSession {
       this.cmd({ c: 'ability', kind: 'rafale', x: 0, y: 0 });
       return;
     }
-    this.targeting = !this.targeting;
-    this.hud.setTargeting(this.targeting);
-    this.hud.setHint(this.targeting ? 'Touche la tour là où frapper' : null);
+    this.setTargeting(!this.targeting, false);
     this.closePopup();
+  }
+
+  private setTargeting(on: boolean, byKey: boolean): void {
+    this.targeting = on;
+    this.keyTargeting = on && byKey;
+    this.hud.setTargeting(on);
+    this.hud.setHint(on ? (byKey ? 'Entrée : frapper au réticule · Échap : annuler' : 'Touche la tour là où frapper') : null);
+  }
+
+  // ------------------------------------------------------------------ clavier (KeyHost, voir game/keys.ts)
+
+  get cam(): Camera { return this.renderer.cam; }
+  get busy(): boolean { return this.blocked || this.ended; }
+  get watching(): boolean { return this.opts.playback !== undefined; }
+  callWave(): void { this.cmd({ c: 'callWave' }); }
+  ability(kind: 'eclat' | 'rafale'): void { this.onAbility(kind); }
+  aimWithKeys(): void { if (this.targeting) this.setTargeting(true, true); }
+  focusMenu(): void { if (this.popup) focusSlotMenu(this.popup); }
+
+  strike(x: number, y: number): void {
+    this.setTargeting(false, false);
+    this.cmd({ c: 'ability', kind: 'eclat', x, y });
+  }
+
+  toggleSpeed(): void {
+    this.speed = this.speed >= 3 ? 1 : this.speed + 1;
+    this.hud.setSpeed(this.speed);
+    this.audio.play('click');
+  }
+
+  escape(): void {
+    if (this.targeting) return this.setTargeting(false, false);
+    if (this.popup) return this.closePopup();
+    if (this.paused && this.modal) {
+      this.paused = false;
+      return this.closeModal();
+    }
+    const done = this.modal?.querySelector<HTMLElement>('[data-testid="compris"], [data-testid="dialogue"]') ?? (this.modal?.matches('[data-testid="dialogue"]') ? this.modal : null);
+    if (done) return done.click();
+    if (!this.modal) this.openPause();
   }
 
   private onTap(sx: number, sy: number): void {
@@ -261,13 +306,11 @@ export class GameSession {
     const rect = this.canvas.getBoundingClientRect();
     const w = this.renderer.cam.toWorld(sx - rect.left, sy - rect.top);
     if (this.targeting) {
-      this.targeting = false;
-      this.hud.setTargeting(false);
-      this.hud.setHint(null);
+      this.setTargeting(false, false);
       this.cmd({ c: 'ability', kind: 'eclat', x: w.x, y: w.y });
       return;
     }
-    const slot = this.slotAt(w.x, w.y);
+    const slot = slotAt(this.state, w.x, w.y);
     if (slot < 0 || slot === this.selected) {
       this.closePopup();
       return;
@@ -275,54 +318,23 @@ export class GameSession {
     this.openSlot(slot);
   }
 
-  private slotAt(x: number, y: number): number {
-    let best = -1;
-    let bestD = SLOT_TOUCH_RADIUS * SLOT_TOUCH_RADIUS;
-    for (let slot = 0; slot < this.state.slots.length; slot++) {
-      if (!slotAvailable(this.state, slot)) continue;
-      const p = slotPos(slot, this.state.floors.length);
-      const d = dist2(x, y, p.x, p.y + 22);
-      if (d < bestD) {
-        bestD = d;
-        best = slot;
-      }
-    }
-    return best;
-  }
-
   openSlot(slot: number): void {
     this.closePopup();
     this.selected = slot;
     this.preview = 0;
     this.audio.play('open');
-    const handlers = {
-      build: (s: number, kind: TowerKind) => {
-        if (this.cmd({ c: 'build', slot: s, kind })) this.closePopup();
-      },
-      upgrade: (s: number) => {
-        if (this.cmd({ c: 'upgrade', slot: s })) this.openSlot(s);
-      },
-      sell: (s: number) => {
-        if (this.cmd({ c: 'sell', slot: s })) this.closePopup();
-      },
-      preview: (kind: TowerKind | null) => {
-        this.preview = kind ? TOWERS[kind].levels[0].range * this.state.modifiers.rangeMul : 0;
-      },
+    this.popup = slotMenu(this.state, slot, this.slotScreen(slot), this.renderer.cam.viewW, {
+      cmd: (c) => this.cmd(c),
+      reopen: (s) => this.openSlot(s),
       close: () => this.closePopup(),
-    };
-    const unlocked = new Set(unlockedTowers(this.state.endless ? 99 : this.state.levelId));
-    const p = this.slotScreen(slot);
-    this.popup = this.state.slots[slot]
-      ? towerPanel(this.state, slot, handlers)
-      : buildRadial(this.state, slot, p.x, p.y, (k) => unlocked.has(k), handlers, this.renderer.cam.viewW);
+      setPreview: (r) => { this.preview = r; },
+    });
     this.layer.append(this.popup);
   }
 
   /** Position écran d'un emplacement (utilisée aussi par les tests de bout en bout). */
   slotScreen(slot: number): { x: number; y: number } {
-    const cam = this.renderer.cam;
-    const p = slotPos(slot, this.state.floors.length);
-    return { x: cam.toScreenX(p.x), y: cam.toScreenY(p.y + 24) };
+    return slotScreen(this.renderer.cam, this.state, slot);
   }
 
   /** Le menu radial suit le balcon quand la caméra bouge. */
@@ -347,7 +359,7 @@ export class GameSession {
     this.closePopup();
     this.modal?.remove();
     this.modal = el;
-    this.layer.append(el);
+    openDialog(this.layer, el);
   }
 
   private closeModal(): void {
@@ -383,9 +395,5 @@ export class GameSession {
   /** Mise en pause automatique quand l'application passe en arrière-plan. */
   autoPause(): void {
     if (!this.blocked && !this.ended && this.state.phase !== 'won' && this.state.phase !== 'lost') this.openPause();
-  }
-
-  isEndless(): boolean {
-    return this.state.levelId === ENDLESS_ID;
   }
 }

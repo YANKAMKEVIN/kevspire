@@ -16,6 +16,7 @@ import { playbackEndModal, resultModal } from './ui/dialogs';
 import { encodeReplay, replayFileName } from './save/replayFile';
 import type { Replay } from './sim/replay';
 import { h } from './ui/dom';
+import { openDialog } from './ui/focus';
 import { renderAtelier, renderBestiaire, renderLevels, renderSettings, renderTitle } from './ui/screens';
 
 export interface LaunchOptions {
@@ -152,7 +153,7 @@ export class App implements AppApi {
     if (playback) {
       this.session = new GameSession(state, this.renderer, this.canvas, this.ui, this.save, this.audio, {
         finished: (s) => setTimeout(() => {
-          if (this.session?.state === s) this.ui.append(playbackEndModal(s, () => this.watchReplay(playback), () => this.go('settings')));
+          if (this.session?.state === s) openDialog(this.ui, playbackEndModal(s, () => this.watchReplay(playback), () => this.go('settings')));
         }, 600),
         quit: () => this.go('settings'),
         restart: () => this.watchReplay(playback),
@@ -204,7 +205,7 @@ export class App implements AppApi {
     () => { if (this.session) this.downloadReplay(this.session.replay); });
     setTimeout(() => {
       if (this.session?.state === state) {
-        this.ui.append(modal);
+        openDialog(this.ui, modal);
         if (won) this.audio.play('star');
       }
     }, 900);
