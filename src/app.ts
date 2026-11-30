@@ -57,6 +57,8 @@ export class App implements AppApi {
   private dprCap = 2;
   private running = false;
   private rafId = 0;
+  /** Écran affiché (« jeu » pendant une partie) : lu par le bouton retour d'Android. */
+  screen: ScreenId | 'jeu' = 'title';
   /** Images dessinées depuis le lancement (sert aux tests : rien ne tourne onglet caché). */
   frames = 0;
 
@@ -66,16 +68,7 @@ export class App implements AppApi {
     this.saveSource = loaded.source;
     this.renderer = new Renderer(canvas, this.assets);
     window.addEventListener('resize', () => this.resize());
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        this.session?.autoPause();
-        this.audio.suspend();
-        this.stopLoop();
-      } else {
-        this.audio.resume();
-        this.startLoop();
-      }
-    });
+    document.addEventListener('visibilitychange', () => this.sleep(document.hidden));
     const unlock = () => this.audio.unlock();
     window.addEventListener('pointerdown', unlock, { passive: true });
   }
@@ -101,6 +94,7 @@ export class App implements AppApi {
 
   go(screen: ScreenId): void {
     this.endSession();
+    this.screen = screen;
     this.canvas.style.visibility = 'hidden';
     this.audio.setTheme('menu');
     const map = { title: renderTitle, levels: renderLevels, atelier: renderAtelier, bestiaire: renderBestiaire, settings: renderSettings };
@@ -129,6 +123,32 @@ export class App implements AppApi {
     this.resize();
   }
 
+  /**
+   * Application cachée (onglet, ou appli Android passée derrière : la WebView ne prévient pas
+   * toujours la page) : pause, son coupé, boucle arrêtée ; tout reprend au retour.
+   */
+  sleep(hidden: boolean): void {
+    if (hidden) {
+      this.session?.autoPause();
+      this.audio.suspend();
+      this.stopLoop();
+    } else {
+      this.audio.resume();
+      this.startLoop();
+    }
+  }
+
+  /** Bouton retour d'Android (voir src/native/retour.ts). */
+  get backState(): { ecran: string; partieFinie: boolean } {
+    return { ecran: this.screen, partieFinie: this.session?.isOver ?? false };
+  }
+
+  back(a: 'echap' | 'sortie' | 'titre' | 'rien'): void {
+    if (a === 'echap') this.session?.escape();
+    else if (a === 'sortie') this.go(this.session?.watching ? 'settings' : 'levels');
+    else if (a === 'titre') this.go('title');
+  }
+
   // ------------------------------------------------------------------ partie
 
   /** Revoir une partie enregistrée (fichier de rejeu) : la progression n'est jamais modifiée. */
@@ -149,6 +169,7 @@ export class App implements AppApi {
 
   private beginSession(state: GameState, fresh: boolean, playback?: Replay): void {
     this.endSession();
+    this.screen = 'jeu';
     this.canvas.style.visibility = 'visible';
     if (playback) {
       this.session = new GameSession(state, this.renderer, this.canvas, this.ui, this.save, this.audio, {

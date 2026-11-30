@@ -30,6 +30,16 @@ npm run dev        # puis ouvrir l'adresse affichée (aussi depuis un téléphon
 | Méta | Atelier : 6 améliorations permanentes payées en éclats d'aube |
 | Rejouabilité | Ascension infinie (record sauvegardé) |
 
+## Appli Android
+
+APK installable (Capacitor), plein écran, icône (la Flèche et son Cœur d’Aube) et écran de démarrage tirés des illustrations du jeu. L’APK se télécharge depuis le téléphone : <https://github.com/yankamkevin/kevspire/releases/latest/download/kevspire.apk> (l’ouvrir, puis autoriser l’installation).
+
+- Bouton retour : en partie, il fait comme Échap (ferme le menu de tourelle ou la fenêtre, sinon ouvre la pause) ; dans les menus, il ramène au titre ; il ne quitte l’appli que depuis le titre.
+- Quand l’appli passe derrière, la partie se met en pause, le son se coupe et la boucle d’affichage s’arrête.
+- Tout est embarqué, polices comprises : l’appli marche hors ligne.
+
+La CI (`.github/workflows/android.yml`) construit l’APK, le fait jouer au doigt sur un émulateur Android (`tests/e2e/android.mjs` : réglages, atelier, bestiaire, niveaux, présentation, baliste posée au doigt, pause, arrière-plan, paysage, « Quitter ») puis le publie dans les Releases à chaque fusion. Signature : secrets `ANDROID_KEYSTORE_BASE64` et `ANDROID_KEYSTORE_PASSWORD`, créés par `bash mobile/creer-cle.sh`.
+
 ## Qualité
 
 | Commande | Rôle |
