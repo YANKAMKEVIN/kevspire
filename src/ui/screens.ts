@@ -167,12 +167,12 @@ export function renderSettings(root: HTMLElement, api: AppApi): void {
     return h('div', { class: 'panel reglage' }, h('label', {}, label), input);
   };
   const qualities = [['auto', 'Auto'], ['haute', 'Haute'], ['eco', 'Éco']] as const;
-  const qBox = h('div', { class: 'choix' });
+  const qBox = h('div', { class: 'choix', role: 'group', 'aria-label': 'Qualité graphique' });
   for (const [id, label] of qualities) {
-    qBox.append(h('button', { class: s.quality === id ? 'on' : '', onClick: () => { s.quality = id; api.applySettings(); api.persist(); renderSettings(root, api); } }, label));
+    qBox.append(h('button', { class: s.quality === id ? 'on' : '', 'aria-pressed': String(s.quality === id), 'data-testid': `qualite-${id}`, onClick: () => { s.quality = id; api.applySettings(); api.persist(); renderSettings(root, api); } }, label));
   }
   const haptic = h('div', { class: 'choix' },
-    h('button', { class: s.haptics ? 'on' : '', onClick: () => { s.haptics = !s.haptics; api.persist(); renderSettings(root, api); } }, s.haptics ? 'Oui' : 'Non'));
+    h('button', { class: s.haptics ? 'on' : '', 'aria-pressed': String(s.haptics), 'aria-label': 'Vibrations', onClick: () => { s.haptics = !s.haptics; api.persist(); renderSettings(root, api); } }, s.haptics ? 'Oui' : 'Non'));
   root.append(
     h('div', { class: 'ecran' },
       h('div', { class: 'fond-ecran', style: `background-image:url(${assetUrl('ciel_nuit')})` }),

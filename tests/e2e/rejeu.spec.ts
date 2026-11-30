@@ -56,6 +56,8 @@ test('rejeu d’une victoire : exporter, vérifier, revoir sans toucher la progr
 
   await page.getByTestId('revoir-rejeu').click();
   await expect(page.getByTestId('or')).toBeVisible();
+  // Le rappel « tu regardes un rejeu » est là dès le début (il n'apparaissait qu'en changeant de vitesse).
+  await expect(page.getByTestId('indice')).toContainText('Rejeu');
   // Lecture seule : toucher un balcon n'ouvre aucun menu de construction.
   await page.waitForTimeout(300);
   const p = await page.evaluate(() => (window as unknown as Win).__kevspire.session!.slotScreen(3));
