@@ -31,6 +31,21 @@
 .appel small { display: block; font-size: 11.5px; font-weight: 800; opacity: .85; }
 .appel .lignes { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.1; }
 .vitesse { width: 48px; height: 48px; font-size: 15px; font-weight: 900; }
+/* Pause et vitesse gardent leur taille de doigt : ce sont les pastilles et l'appel qui se serrent. */
+.hud-haut .rond, .vitesse, .pouvoir { flex-shrink: 0; }
+/* Petits téléphones (320 à 400 px de large) : tout tient sur une ligne, cibles ≥ 44 px. */
+@media (max-width: 400px) {
+  .hud-haut { gap: 5px; padding-left: 8px; padding-right: 8px; }
+  .pastille { gap: 4px; padding: 0 9px 0 6px; font-size: 16px; }
+  .pastille .ico { font-size: 20px; }
+  .pastille.vague { font-size: 14px; }
+  .pastille.vague .ico { font-size: 17px; }
+  .hud-bas { gap: 6px; padding-left: 8px; padding-right: 8px; }
+  .pouvoirs { gap: 6px; }
+  .pouvoir { width: 54px; height: 54px; font-size: 26px; }
+  .appel { padding: 0 10px; font-size: 14px; }
+  .appel > .ico { display: none; }
+}
 .indice { position: absolute; left: 50%; top: calc(64px + var(--safe-top)); transform: translateX(-50%); padding: 8px 16px; border-radius: 12px; font-weight: 800; font-size: 14px; background: rgba(18,20,44,.85); box-shadow: inset 0 0 0 1.5px rgba(255,200,87,.6); pointer-events: none; white-space: nowrap; }
 .bandeau { position: absolute; left: 0; right: 0; top: calc(70px + var(--safe-top)); text-align: center; pointer-events: none; animation: bandeau 2.2s ease forwards; }
 .bandeau b { display: block; font-family: var(--titre); font-weight: 900; font-size: clamp(30px, 9vw, 46px); color: var(--or); text-shadow: 0 3px 0 #5b2d10, 0 0 30px rgba(255,200,87,.6); }
