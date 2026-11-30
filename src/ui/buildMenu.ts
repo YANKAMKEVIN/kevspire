@@ -37,7 +37,8 @@ export function buildRadial(state: GameState, slot: number, x: number, y: number
     const cheap = state.gold >= cost;
     const btn = h('button', {
       class: `choix-tour${open ? '' : ' verrou'}${open && !cheap ? ' cher' : ''}`, 'data-testid': `construire-${kind}`, 'aria-label': def.name,
-      style: `left:${bx}px;top:${by}px;animation-delay:${i * 0.03}s`,
+      // Le bouton du dessus passe devant celui du dessous : son prix (sous le bouton) reste lisible.
+      style: `left:${bx}px;top:${by}px;z-index:${200 - Math.round(by)};animation-delay:${i * 0.03}s`,
     },
     h('img', { src: assetUrl(kind), alt: '' }),
     open ? h('span', { class: 'prix' }, icon('coin'), String(cost)) : h('span', { class: 'prix' }, icon('lock'), `N${def.unlockLevel}`));
