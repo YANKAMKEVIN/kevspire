@@ -56,11 +56,12 @@ jobs:
           name: mesure-perf
           path: test-results/perf.json
           if-no-files-found: ignore
-      - name: TEMPORAIRE captures en base64 (diagnostic)
-        if: failure()
+      - name: TEMPORAIRE captures produites par le Chromium de la CI, en base64
+        if: always()
         run: |
-          for f in $(find test-results -name '*-diff.png' -o -name '*-actual.png' | grep -v retry | head -6); do
-            echo "=== $f"; node -e "require('sharp')(process.argv[1]).jpeg({quality:70}).toBuffer().then(b=>console.log(b.toString('base64')))" "$f"
+          npx playwright test visuel bureau --update-snapshots=all --retries=0 --trace off || true
+          for f in $(find tests/e2e/captures -name '*.png' | sort); do
+            echo "=== $f"; base64 -w0 "$f"; echo
           done
       - if: failure()
         uses: actions/upload-artifact@v4
