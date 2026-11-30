@@ -1,6 +1,12 @@
 import { AudioEngine } from './audio/audio';
 import { ENDLESS_ID, LEVELS } from './data/levels';
+import { handleKey } from './game/keys';
+import { handlePad } from './game/pad';
+import type { PadHost } from './game/pad';
 import { GameSession } from './game/session';
+import { firstPad, PadReader } from './input/gamepad';
+import type { PadAction } from './input/gamepad';
+import { actionRetour } from './native/retour';
 import { recordResult } from './meta/progression';
 import { modifiersFrom } from './meta/upgrades';
 import { Assets } from './render/assets';
@@ -61,6 +67,11 @@ export class App implements AppApi {
   screen: ScreenId | 'jeu' = 'title';
   /** Images dessinées depuis le lancement (sert aux tests : rien ne tourne onglet caché). */
   frames = 0;
+  /** Manette : lue à chaque image seulement après qu'une manette s'est annoncée. */
+  private padOn = false;
+  private readonly pad = new PadReader();
+  private readonly padActions: PadAction[] = [];
+  private readonly padHost: PadHost;
 
   constructor(private canvas: HTMLCanvasElement, private ui: HTMLElement, private launch: LaunchOptions) {
     const loaded = loadSave(this.store);
@@ -71,6 +82,10 @@ export class App implements AppApi {
     document.addEventListener('visibilitychange', () => this.sleep(document.hidden));
     const unlock = () => this.audio.unlock();
     window.addEventListener('pointerdown', unlock, { passive: true });
+    this.padHost = this.makePadHost();
+    window.addEventListener('gamepadconnected', () => { this.padOn = true; });
+    // L'anneau de focus suit la manette ; le doigt ou la souris le font disparaître.
+    window.addEventListener('pointerdown', () => document.documentElement.classList.remove('manette'), { passive: true });
   }
 
   async start(): Promise<void> {
@@ -265,12 +280,39 @@ export class App implements AppApi {
     const dt = this.last ? Math.min(0.1, (t - this.last) / 1000) : 1 / 60;
     this.last = t;
     this.frames++;
+    if (this.padOn) this.readPad(t / 1000);
     if (this.session) {
       this.session.frame(dt);
       this.adaptQuality(dt);
     }
     this.rafId = requestAnimationFrame(this.tick);
   };
+
+  private readPad(now: number): void {
+    const actions = this.pad.read(firstPad(navigator), now, this.padActions);
+    for (let i = 0; i < actions.length; i++) {
+      document.documentElement.classList.add('manette');
+      this.audio.unlock();
+      handlePad(actions[i]!, this.padHost);
+    }
+  }
+
+  private makePadHost(): PadHost {
+    const session = () => this.session;
+    const dialog = () => this.ui.querySelector<HTMLElement>('[role="dialog"]');
+    return {
+      get inGame() { return session() !== null; },
+      get aiming() { return session()?.aiming ?? false; },
+      get paused() { return session()?.paused ?? false; },
+      focusScope: () => (this.session ? this.session.focusScope ?? dialog() : dialog() ?? this.ui),
+      key: (a) => { if (this.session) handleKey(a, this.session); },
+      back: () => {
+        const a = actionRetour(this.backState);
+        if (a !== 'quitter') this.back(a);
+      },
+      openPause: () => this.session?.openPause(),
+    };
+  }
 
   /** Qualité « auto » : si le téléphone peine, on baisse la résolution et les particules. */
   private adaptQuality(dt: number): void {

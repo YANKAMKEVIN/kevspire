@@ -47,7 +47,7 @@
 .radial .choix-tour.cher { filter: grayscale(.7) brightness(.75); }
 .radial .choix-tour.cher .prix { color: var(--corail); }
 .radial .choix-tour.verrou { filter: grayscale(1) brightness(.5); }
-.radial .choix-tour.on, .radial .choix-tour:focus-visible { z-index: 400 !important; }
+.radial .choix-tour.on, .radial .choix-tour:focus-visible, .manette .radial .choix-tour:focus { z-index: 400 !important; }
 .radial .choix-tour.on { box-shadow: 0 0 0 3.5px #fff, 0 0 20px rgba(255,200,87,.9); }
 @keyframes surgit { from { transform: scale(.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 .fiche { pointer-events: auto; position: absolute; left: 50%; bottom: calc(108px + var(--safe-bot)); transform: translateX(-50%); width: min(360px, calc(100vw - 24px)); padding: 14px 16px; animation: monte .2s ease both; }

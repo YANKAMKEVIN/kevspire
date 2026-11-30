@@ -18,6 +18,7 @@ npm run dev        # puis ouvrir l'adresse affichée (aussi depuis un téléphon
 - **Appeler la vague en avance** rapporte de l'or.
 - **Pause › Exporter le rejeu** (ou en fin de partie) : télécharge un petit fichier qui rejoue la partie à l'identique, à joindre à un signalement de bug. **Réglages › Rejeux › Ouvrir un rejeu** le vérifie (fidèle, divergent ou refusé) et permet de **revoir la partie** à l'écran, sans toucher à la progression.
 - **Au clavier** (ordinateur), sans souris : `←` `→` parcourent les balcons (le menu s'ouvre, `Tab` et `Entrée` pour choisir, deux fois `Entrée` pour construire), `↑` `↓` font défiler, `V` appelle la vague, `1` vise l'Éclat (réticule au centre, `Entrée` frappe), `2` lance la Rafale, `F` change la vitesse, `P` ou `Échap` met en pause. Les fenêtres gardent le focus (`Tab` boucle dedans) et `Échap` ferme ce qui peut l'être. L'aide-mémoire est dans la pause.
+- **À la manette** (disposition standard, ordinateur ou téléphone) : dans les menus et les fenêtres, la croix (ou le stick gauche) passe d'un bouton à l'autre, `A` valide, `B` revient (comme Échap ou le bouton retour d'Android) ; les curseurs de volume se règlent à gauche et à droite. En partie : croix `◀` `▶` pour les balcons (le menu de tourelle prend alors la croix), `LB` `RB` balcon précédent/suivant même menu ouvert, `▲` `▼` pour défiler, `X` appelle la vague, `Y` change la vitesse, `LT` vise l'Éclat (`A` frappe au réticule), `RT` lance la Rafale, `Start` met en pause ou reprend. L'anneau de focus suit la manette ; l'aide-mémoire de la manette s'affiche dans la pause dès qu'elle a servi.
 - Après chaque vague, **choisis le nouvel étage** parmi 3 : Atelier (+25 % de cadence), Belvédère (+18 % de portée), Rempart de ronces (grimpeurs ralentis), Comptoir (+20 or par vague), Sanctuaire (+1 vie par vague).
 
 ### Contenu
@@ -73,7 +74,7 @@ src/
 - **Simulation** : état 100 % JSON (reprise de partie exacte), pas fixe de 1/60 s, événements consommés par le rendu et l'audio.
 - **Rejeu déterministe** (`sim/replay.ts`) : chaque commande du joueur est une donnée horodatée en pas de simulation ; `playReplay` rejoue une partie depuis son état de départ et `verifyReplay` compare l'empreinte finale. La session en cours expose son journal (`window.__kevspire.session.replay`) ; le fichier exporté (`save/replayFile.ts`) est validé champ par champ à la relecture (fichier abîmé, trafiqué, trop long : refusé ou signalé, jamais de plantage).
 - **Sauvegarde** : enveloppe `{sum, data}`, migration v1 → v2 testée, repli automatique sur la copie de secours, partie en cours sauvegardée à chaque vague et validée champ par champ à la lecture (`save/runCheck.ts`), sauvegarde illisible mise en quarantaine plutôt qu'écrasée, stockage plein ou indisponible géré.
-- **Accessibilité** : tout se joue au doigt ou au clavier ; fenêtres en dialogue nommé avec focus gardé, anneau de focus visible au clavier seulement, boutons de réglage avec état annoncé (`aria-pressed`), animations coupées si le système demande moins de mouvement.
+- **Accessibilité** : tout se joue au doigt, au clavier ou à la manette (`input/gamepad.ts` lit les boutons sans allocation, `game/pad.ts` les traduit en commandes du clavier) ; fenêtres en dialogue nommé avec focus gardé, anneau de focus visible au clavier et à la manette seulement, boutons de réglage avec état annoncé (`aria-pressed`), animations coupées si le système demande moins de mouvement.
 - **Perf mobile** : réserves de projectiles, de Brumâmes, de particules et des événements fréquents (tirs, impacts, éclairs : aucun objet alloué par occurrence, vérifié par les tests), boucle de simulation et de rendu sans allocation par image (calque d'aide au dessin réutilisé ; le HUD ne réécrit le DOM, l'anneau de recharge compris, que si l'affichage change), halos pré-rendus, images WebP redimensionnées, résolution plafonnée et **qualité auto** qui baisse résolution et effets si le téléphone peine, pause automatique et boucle d'affichage arrêtée en arrière-plan.
 
 ## Direction artistique
@@ -82,7 +83,7 @@ Illustration peinte « crépuscule chaleureux » : bois miel, laiton et pierre c
 
 Polices : Fraunces (titres) et Nunito (interface), embarquées.
 
-## Notes d'équilibrage pour Kevin
+## À décider par Kevin
 
 Ces constats sont mesurés par le bot ; rien n'a été rééquilibré sans ton accord.
 

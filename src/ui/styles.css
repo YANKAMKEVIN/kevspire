@@ -139,10 +139,16 @@ input[type=range] { width: 150px; accent-color: var(--or); }
 :focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 .btn:focus-visible, .rond:focus-visible, .choix-tour:focus-visible, .pouvoir:focus-visible { outline: 3px solid var(--cyan); outline-offset: 4px; }
 .dialogue:focus-visible { outline: none; }
+/* Manette : le focus déplacé par la croix est toujours visible (le doigt ou la souris l'effacent). */
+.manette :focus { outline: 3px solid var(--cyan); outline-offset: 4px; }
+.manette .dialogue:focus { outline: none; }
+.manette .dialogue:focus .bulle { box-shadow: var(--ombre), 0 0 0 3px var(--cyan); }
 .dialogue:focus-visible .bulle { box-shadow: var(--ombre), 0 0 0 3px var(--cyan); }
 .raccourcis { display: none; font-size: 13px; opacity: .8; line-height: 1.5; }
 .modale .raccourcis { margin: 18px 0 0; }
-.raccourcis kbd { display: inline-block; min-width: 1.6em; padding: 0 5px; border-radius: 5px; font: 800 12px var(--texte); background: rgba(255,255,255,.12); box-shadow: inset 0 -1px 0 rgba(0,0,0,.4); }
+.raccourcis-manette { display: none; font-size: 13px; opacity: .8; line-height: 1.5; margin: 12px 0 0; }
+.manette .raccourcis-manette { display: block; }
+.raccourcis kbd, .raccourcis-manette kbd { display: inline-block; min-width: 1.6em; padding: 0 5px; border-radius: 5px; font: 800 12px var(--texte); background: rgba(255,255,255,.12); box-shadow: inset 0 -1px 0 rgba(0,0,0,.4); }
 /* Les raccourcis ne s'affichent que là où il y a un clavier et une souris. */
 @media (hover: hover) and (pointer: fine) { .raccourcis { display: block; } }
 @media (prefers-reduced-motion: reduce) {
