@@ -17,6 +17,7 @@ npm run dev        # puis ouvrir l'adresse affichée (aussi depuis un téléphon
 - **Éclat d'aube** : touche le bouton puis la zone à frapper (étourdit et brûle). **Rafale** : fait redescendre les grimpeurs d'un étage et repousse les volants.
 - **Appeler la vague en avance** rapporte de l'or.
 - **Pause › Exporter le rejeu** (ou en fin de partie) : télécharge un petit fichier qui rejoue la partie à l'identique, à joindre à un signalement de bug. **Réglages › Rejeux › Ouvrir un rejeu** le vérifie (fidèle, divergent ou refusé) et permet de **revoir la partie** à l'écran, sans toucher à la progression.
+- **Au clavier** (ordinateur), sans souris : `←` `→` parcourent les balcons (le menu s'ouvre, `Tab` et `Entrée` pour choisir, deux fois `Entrée` pour construire), `↑` `↓` font défiler, `V` appelle la vague, `1` vise l'Éclat (réticule au centre, `Entrée` frappe), `2` lance la Rafale, `F` change la vitesse, `P` ou `Échap` met en pause. Les fenêtres gardent le focus (`Tab` boucle dedans) et `Échap` ferme ce qui peut l'être. L'aide-mémoire est dans la pause.
 - Après chaque vague, **choisis le nouvel étage** parmi 3 : Atelier (+25 % de cadence), Belvédère (+18 % de portée), Rempart de ronces (grimpeurs ralentis), Comptoir (+20 or par vague), Sanctuaire (+1 vie par vague).
 
 ### Contenu
@@ -35,9 +36,10 @@ npm run dev        # puis ouvrir l'adresse affichée (aussi depuis un téléphon
 |---|---|
 | `npm run typecheck` | TypeScript strict (`noUncheckedIndexedAccess`, etc.) |
 | `npm run lint` | ESLint, fichiers limités à 400 lignes (pas de fichier-dieu) |
-| `npm test` | 220 tests Vitest, dont **la campagne entière jouée par le bot** et son **rejeu à l'identique** |
+| `npm test` | 242 tests Vitest (dont l'interface sous happy-dom), dont **la campagne entière jouée par le bot** et son **rejeu à l'identique** |
 | `npm run balance` | Audit d'équilibrage headless : chaque niveau gagné par le bot sur 5 graines, perdu par un joueur passif ou paresseux (`-- --check` échoue sinon, lancé en CI). `-- 9 --graines=50` : balayage plus large, pour information |
-| `npm run e2e` | Playwright sur un Pixel 7 émulé : parcours joueur, **gestes tactiles réels** (poser, améliorer, vendre, faire défiler), onglet caché, résolution plafonnée, campagne complète dans le vrai jeu, **export, vérification et visionnage d'un rejeu**, **mesure de perf** (travail par image et allocations pendant le niveau 9, chiffres dans `test-results/perf.json`) (`PW_PORT` pour changer de port) |
+| `npm run e2e` | Playwright sur un Pixel 7 émulé : parcours joueur, **gestes tactiles réels** (poser, améliorer, vendre, faire défiler), onglet caché, résolution plafonnée, campagne complète dans le vrai jeu, **export, vérification et visionnage d'un rejeu**, **mesure de perf** (travail par image et allocations pendant le niveau 9, chiffres dans `test-results/perf.json`), **partie entière au clavier** et **17 captures de référence** (13 écrans sur téléphone, 4 sur ordinateur, dans `tests/e2e/captures/` ; le canvas vivant est masqué, on compare l'interface). `PW_PORT` pour changer de port ; le serveur est toujours lancé par Playwright (jamais un serveur déjà ouvert) |
+| `npx playwright test visuel bureau --update-snapshots` | Régénère les captures après un changement visible voulu (relire les images avant de les committer) |
 | `npm run verify` | Tout ce qui précède sauf l'e2e |
 
 La CI GitHub Actions bloque sur le typage, le lint, les tests, l'audit d'équilibrage, le build et les tests de bout en bout.
@@ -61,7 +63,8 @@ src/
 - **Simulation** : état 100 % JSON (reprise de partie exacte), pas fixe de 1/60 s, événements consommés par le rendu et l'audio.
 - **Rejeu déterministe** (`sim/replay.ts`) : chaque commande du joueur est une donnée horodatée en pas de simulation ; `playReplay` rejoue une partie depuis son état de départ et `verifyReplay` compare l'empreinte finale. La session en cours expose son journal (`window.__kevspire.session.replay`) ; le fichier exporté (`save/replayFile.ts`) est validé champ par champ à la relecture (fichier abîmé, trafiqué, trop long : refusé ou signalé, jamais de plantage).
 - **Sauvegarde** : enveloppe `{sum, data}`, migration v1 → v2 testée, repli automatique sur la copie de secours, partie en cours sauvegardée à chaque vague et validée champ par champ à la lecture (`save/runCheck.ts`), sauvegarde illisible mise en quarantaine plutôt qu'écrasée, stockage plein ou indisponible géré.
-- **Perf mobile** : réserves de projectiles, de Brumâmes, de particules et des événements fréquents (tirs, impacts, éclairs : aucun objet alloué par occurrence, vérifié par les tests), boucle de simulation et de rendu sans allocation par image, halos pré-rendus, images WebP redimensionnées, résolution plafonnée et **qualité auto** qui baisse résolution et effets si le téléphone peine, pause automatique et boucle d'affichage arrêtée en arrière-plan.
+- **Accessibilité** : tout se joue au doigt ou au clavier ; fenêtres en dialogue nommé avec focus gardé, anneau de focus visible au clavier seulement, boutons de réglage avec état annoncé (`aria-pressed`), animations coupées si le système demande moins de mouvement.
+- **Perf mobile** : réserves de projectiles, de Brumâmes, de particules et des événements fréquents (tirs, impacts, éclairs : aucun objet alloué par occurrence, vérifié par les tests), boucle de simulation et de rendu sans allocation par image (calque d'aide au dessin réutilisé ; le HUD ne réécrit le DOM, l'anneau de recharge compris, que si l'affichage change), halos pré-rendus, images WebP redimensionnées, résolution plafonnée et **qualité auto** qui baisse résolution et effets si le téléphone peine, pause automatique et boucle d'affichage arrêtée en arrière-plan.
 
 ## Direction artistique
 
