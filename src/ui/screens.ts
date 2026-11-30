@@ -157,7 +157,8 @@ export function renderBestiaire(root: HTMLElement, api: AppApi): void {
   );
 }
 
-export function renderSettings(root: HTMLElement, api: AppApi): void {
+/** `refocus` : sélecteur du bouton qui avait le focus avant de redessiner l'écran (clavier, manette). */
+export function renderSettings(root: HTMLElement, api: AppApi, refocus?: string): void {
   clear(root);
   const s = api.save.settings;
   const slider = (label: string, value: number, set: (v: number) => void) => {
@@ -169,10 +170,10 @@ export function renderSettings(root: HTMLElement, api: AppApi): void {
   const qualities = [['auto', 'Auto'], ['haute', 'Haute'], ['eco', 'Éco']] as const;
   const qBox = h('div', { class: 'choix', role: 'group', 'aria-label': 'Qualité graphique' });
   for (const [id, label] of qualities) {
-    qBox.append(h('button', { class: s.quality === id ? 'on' : '', 'aria-pressed': String(s.quality === id), 'data-testid': `qualite-${id}`, onClick: () => { s.quality = id; api.applySettings(); api.persist(); renderSettings(root, api); } }, label));
+    qBox.append(h('button', { class: s.quality === id ? 'on' : '', 'aria-pressed': String(s.quality === id), 'data-testid': `qualite-${id}`, onClick: () => { s.quality = id; api.applySettings(); api.persist(); renderSettings(root, api, `[data-testid="qualite-${id}"]`); } }, label));
   }
   const haptic = h('div', { class: 'choix' },
-    h('button', { class: s.haptics ? 'on' : '', 'aria-pressed': String(s.haptics), 'aria-label': 'Vibrations', onClick: () => { s.haptics = !s.haptics; api.persist(); renderSettings(root, api); } }, s.haptics ? 'Oui' : 'Non'));
+    h('button', { class: s.haptics ? 'on' : '', 'aria-pressed': String(s.haptics), 'aria-label': 'Vibrations', onClick: () => { s.haptics = !s.haptics; api.persist(); renderSettings(root, api, '[aria-label="Vibrations"]'); } }, s.haptics ? 'Oui' : 'Non'));
   root.append(
     h('div', { class: 'ecran' },
       h('div', { class: 'fond-ecran', style: `background-image:url(${assetUrl('ciel_nuit')})` }),
@@ -188,4 +189,6 @@ export function renderSettings(root: HTMLElement, api: AppApi): void {
       ),
     ),
   );
+  // Corrigé : redessiner l'écran faisait perdre le focus (retour au début de la page au clavier).
+  if (refocus) root.querySelector<HTMLElement>(refocus)?.focus({ preventScroll: true });
 }

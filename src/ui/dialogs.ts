@@ -35,7 +35,7 @@ export function pauseModal(onResume: () => void, onRestart: () => void, onQuit: 
       h('button', { class: 'btn secondaire', 'data-testid': 'quitter', onClick: onQuit }, 'Quitter (partie sauvegardée)'),
       onExport ? exportButton(onExport) : null,
     ),
-    shortcuts());
+    shortcuts(), padShortcuts());
 }
 
 /** Aide-mémoire du clavier (masqué sur écran tactile, voir styles.css). */
@@ -44,6 +44,14 @@ function shortcuts(): HTMLElement {
   return h('p', { class: 'raccourcis', 'data-testid': 'raccourcis' },
     k('←'), k('→'), ' balcons · ', k('↑'), k('↓'), ' défiler · ', k('V'), ' vague · ', k('1'), ' Éclat · ', k('2'), ' Rafale · ',
     k('F'), ' vitesse · ', k('P'), ' ou ', k('Échap'), ' pause');
+}
+
+/** Aide-mémoire de la manette (affiché seulement quand une manette a servi, voir styles.css). */
+function padShortcuts(): HTMLElement {
+  const k = (t: string) => h('kbd', {}, t);
+  return h('p', { class: 'raccourcis-manette', 'data-testid': 'raccourcis-manette' },
+    k('◀'), k('▶'), ' ou ', k('LB'), k('RB'), ' balcons · ', k('▲'), k('▼'), ' défiler · ', k('A'), ' choisir · ', k('B'), ' retour · ',
+    k('X'), ' vague · ', k('LT'), ' Éclat · ', k('RT'), ' Rafale · ', k('Y'), ' vitesse · ', k('Start'), ' pause');
 }
 
 export interface ResultInfo {

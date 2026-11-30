@@ -7,15 +7,13 @@ import { attachKeyboard } from '../input/keyboard';
 import type { Camera } from '../render/camera';
 import type { Overlay, Renderer } from '../render/renderer';
 import type { SaveData } from '../save/schema';
-import { executeRecorded, finishRecording, startRecording, tickOf } from '../sim/replay';
-import type { Command, Replay } from '../sim/replay';
+import { executeRecorded, finishRecording, startRecording, tickOf, type Command, type Replay } from '../sim/replay';
 import type { GameEvent, GameState } from '../sim/state';
 import { FIXED_DT, step } from '../sim/step';
 import { banner, floorChoiceModal, lumiDialogue, newEnemyModal, pauseModal } from '../ui/dialogs';
 import { h } from '../ui/dom';
 import { openDialog } from '../ui/focus';
-import { handleKey } from './keys';
-import type { KeyHost } from './keys';
+import { handleKey, type KeyHost } from './keys';
 import { focusSlotMenu, slotAt, slotMenu, slotScreen } from './slots';
 import { Hud } from '../ui/hud';
 import { recycleEvents } from '../sim/events';
@@ -124,9 +122,7 @@ export class GameSession implements KeyHost {
     return this.opts.bot || this.opts.playback !== undefined;
   }
 
-  get blocked(): boolean {
-    return this.paused || this.modal !== null;
-  }
+  get blocked(): boolean { return this.paused || this.modal !== null; }
 
   // ------------------------------------------------------------------ boucle
 
@@ -264,7 +260,8 @@ export class GameSession implements KeyHost {
     this.targeting = on;
     this.keyTargeting = on && byKey;
     this.hud.setTargeting(on);
-    this.hud.setHint(on ? (byKey ? 'Entrée : frapper au réticule · Échap : annuler' : 'Touche la tour là où frapper') : null);
+    const keys = document.documentElement.classList.contains('manette') ? 'A : frapper au réticule · B : annuler' : 'Entrée : frapper au réticule · Échap : annuler';
+    this.hud.setHint(on ? (byKey ? keys : 'Touche la tour là où frapper') : null);
   }
 
   // ------------------------------------------------------------------ clavier (KeyHost, voir game/keys.ts)
@@ -277,6 +274,9 @@ export class GameSession implements KeyHost {
   ability(kind: 'eclat' | 'rafale'): void { this.onAbility(kind); }
   aimWithKeys(): void { if (this.targeting) this.setTargeting(true, true); }
   focusMenu(): void { if (this.popup) focusSlotMenu(this.popup); }
+  /** Pour la manette : visée en cours ; fenêtre ou menu de tourelle où la croix déplace le focus. */
+  get aiming(): boolean { return this.targeting; }
+  get focusScope(): HTMLElement | null { return this.modal ?? this.popup; }
 
   strike(x: number, y: number): void {
     this.setTargeting(false, false);

@@ -27,6 +27,12 @@ async function retourVers(page, libelle, fn, arg = null) {
 /** Toucher qui ouvre quelque chose ; recommencé si l'émulateur lent l'a avalé. */
 async function ouvrir(page, sel, libelle, fn, arg) {
   for (let essai = 1; essai <= 3; essai++) {
+    // Corrigé : si le toucher précédent a agi (le bouton a disparu) mais que l'écran tarde, on
+    // l'attend au lieu de retoucher un bouton qui n'existe plus (faux échec « absent » en CI).
+    if (essai > 1 && !(await page.evaluate((s) => !!document.querySelector(s), sel))) {
+      if (await page.waitForFunction(fn, arg, { timeout: 15000 }).then(() => true, () => false)) return check(true, libelle);
+      break;
+    }
     await tapOn(page, sel);
     if (await page.waitForFunction(fn, arg, { timeout: 5000 }).then(() => true, () => false)) return check(true, libelle);
     console.log(`      essai ${essai} : ${libelle} pas encore là`);
