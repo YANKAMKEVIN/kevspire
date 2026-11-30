@@ -60,7 +60,7 @@ jobs:
         if: failure()
         run: |
           for f in $(find test-results -name '*-diff.png' -o -name '*-actual.png' | grep -v retry | head -6); do
-            echo "=== $f"; convert "$f" -resize 60% -quality 70 jpg:- | base64 -w0; echo
+            echo "=== $f"; node -e "require('sharp')(process.argv[1]).jpeg({quality:70}).toBuffer().then(b=>console.log(b.toString('base64')))" "$f"
           done
       - if: failure()
         uses: actions/upload-artifact@v4
