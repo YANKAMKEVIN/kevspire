@@ -2,9 +2,11 @@ import { ENEMIES, ENEMY_ORDER } from '../data/enemies';
 import { ENDLESS_ID, LEVELS } from '../data/levels';
 import { availableEclats, isLevelUnlocked, totalStars, MAX_STARS } from '../meta/progression';
 import { UPGRADES, nextRankCost } from '../meta/upgrades';
-import type { AppApi } from './api';
+import { homeAction } from '../meta/home';
+import type { AppApi, ScreenId } from './api';
 import { assetUrl, clear, h } from './dom';
 import { icon } from './icons';
+import type { IconId } from './icons';
 import { replayPanel } from './replayPanel';
 
 const BIOME_LABEL = { crepuscule: 'Crépuscule', nuit: 'Nuit', orage: 'Orage d’aube' } as const;
@@ -30,23 +32,28 @@ export function renderTitle(root: HTMLElement, api: AppApi): void {
   for (let i = 0; i < 14; i++) {
     flies.append(h('i', { class: 'luciole', style: `left:${Math.random() * 100}%;bottom:${Math.random() * 40}%;animation-duration:${7 + Math.random() * 8}s;animation-delay:${-Math.random() * 10}s` }));
   }
-  const run = api.save.run;
+  const main = homeAction(api.save);
+  const small = (id: string, ico: IconId, label: string, screen: ScreenId) =>
+    h('button', { class: 'btn-discret', 'data-testid': id, onClick: () => { api.audio.play('click'); api.go(screen); } }, icon(ico), h('span', {}, label));
   root.append(
     h('div', { class: 'ecran', 'data-testid': 'ecran-titre' },
       h('div', { class: 'titre-fond', style: `background-image:url(${assetUrl('fond_titre')})` }),
       h('div', { class: 'titre-voile' }),
       flies,
       h('div', { class: 'logo' }, h('h1', {}, 'Kevspire'), h('div', { class: 'sous' }, 'La tour des lucioles')),
-      h('div', { class: 'menu-titre' },
-        run ? h('button', { class: 'btn corail', 'data-testid': 'reprendre', onClick: () => { api.audio.play('click'); api.resumeRun(); } }, icon('play'), `Reprendre · ${run.endless ? 'Ascension' : `Niveau ${run.levelId}`}`) : null,
-        h('button', { class: 'btn', 'data-testid': 'jouer', onClick: () => { api.audio.play('click'); api.go('levels'); } }, icon('play'), 'Jouer'),
-        h('div', { class: 'ligne' },
-          h('button', { class: 'btn secondaire', 'data-testid': 'atelier', onClick: () => { api.audio.play('click'); api.go('atelier'); } }, icon('hammer'), 'Atelier'),
-          h('button', { class: 'btn secondaire', 'data-testid': 'bestiaire', onClick: () => { api.audio.play('click'); api.go('bestiaire'); } }, icon('book'), 'Bestiaire'),
-        ),
-        h('div', { class: 'ligne' },
-          h('button', { class: 'btn secondaire', 'data-testid': 'reglages', onClick: () => { api.audio.play('click'); api.go('settings'); } }, icon('gear'), 'Réglages'),
-        ),
+      // Un seul gros bouton, sous le pouce : un toucher et la partie commence.
+      h('div', { class: 'titre-action' },
+        h('button', {
+          class: 'btn principal', 'data-principal': main.kind, 'data-testid': main.kind === 'reprendre' ? 'reprendre' : 'principal',
+          onClick: () => { api.audio.play('click'); if (main.kind === 'reprendre') api.resumeRun(); else api.startLevel(main.levelId); },
+        }, icon('play'), main.label)),
+      // Le reste est discret. « jouer » garde son identifiant historique : il ouvre la carte des niveaux
+      // (parcours Android et tests de bout en bout s'en servent).
+      h('nav', { class: 'titre-plus', 'aria-label': 'Autres écrans' },
+        small('jouer', 'flag', 'Niveaux', 'levels'),
+        small('atelier', 'hammer', 'Atelier', 'atelier'),
+        small('bestiaire', 'book', 'Bestiaire', 'bestiaire'),
+        small('reglages', 'gear', 'Réglages', 'settings'),
       ),
       h('div', { class: 'version' }, `v${__APP_VERSION__}`),
     ),

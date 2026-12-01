@@ -22,6 +22,7 @@ export const ICONS = {
   sell: svg('<path d="M4 12l8-8h8v8l-8 8z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="16" cy="8" r="1.6" fill="currentColor"/>'),
   lock: svg('<rect x="5" y="10.5" width="14" height="10" rx="2.2" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2"/>'),
   infinity: svg('<path d="M7 8.5c-2 0-3.5 1.6-3.5 3.5S5 15.5 7 15.5c3.5 0 6.5-7 10-7 2 0 3.5 1.6 3.5 3.5S19 15.5 17 15.5c-3.5 0-6.5-7-10-7z" fill="none" stroke="currentColor" stroke-width="2.4"/>'),
+  flag: svg('<path d="M6 3.5v17.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M6 4.5h11.5l-2.8 4 2.8 4H6z" fill="currentColor"/>'),
   sound: svg('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
 } as const;
 

@@ -17,6 +17,8 @@ export interface BuildHandlers {
 }
 
 const RADIUS = 92;
+/** Hauteur occupée en bas de l'écran par la fiche d'une tourelle à l'aperçu (fiche + boutons du bas). */
+const FICHE_ZONE = 290;
 
 /** Menu radial autour d'un balcon vide : 5 tourelles en éventail, du côté libre de l'écran. */
 export function buildRadial(state: GameState, slot: number, x: number, y: number, unlocked: (k: TowerKind) => boolean, hd: BuildHandlers, viewW: number): HTMLElement {
@@ -25,7 +27,9 @@ export function buildRadial(state: GameState, slot: number, x: number, y: number
   // L'éventail s'ouvre vers l'intérieur de l'écran (vers le haut pour les postes du sommet).
   const center = floor < 0 ? -Math.PI / 2 : x < viewW / 2 ? 0 : Math.PI;
   const spread = Math.PI * 0.95;
-  const fiche = h('div', { class: 'panel fiche', style: 'display:none' });
+  // Balcon bas sur l'écran : la fiche s'affiche en haut, sinon elle recouvrirait l'éventail (petits téléphones).
+  const low = y + RADIUS + 50 > window.innerHeight - FICHE_ZONE;
+  const fiche = h('div', { class: `panel fiche${low ? ' haut' : ''}`, style: 'display:none' });
   let armed: TowerKind | null = null;
   TOWER_ORDER.forEach((kind, i) => {
     const a = center - spread / 2 + (spread * i) / (TOWER_ORDER.length - 1);

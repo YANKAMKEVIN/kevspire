@@ -55,7 +55,19 @@ export const MIGRATIONS: Record<number, Migration> = {
     const vol = v1.sound === false ? 0 : DEFAULT_SETTINGS.sfx;
     return { ...defaultSave(), levels, settings: { ...DEFAULT_SETTINGS, sfx: vol, music: v1.sound === false ? 0 : DEFAULT_SETTINGS.music } };
   },
+  // v3 : le drapeau du tutoriel devient utile (main fantôme du niveau 1). Un joueur qui a déjà
+  // joué ne doit pas la voir : on le déduit de sa progression.
+  2: (raw) => ({ ...raw, tutorialDone: raw.tutorialDone === true || hasPlayed(raw) }),
 };
+
+/** Vrai si la sauvegarde porte la trace d'une partie déjà jouée (étoile, record, Brumâme vue, partie en cours). */
+function hasPlayed(raw: Record<string, unknown>): boolean {
+  const levels = Object.values((raw.levels ?? {}) as Record<string, Partial<LevelRecord> | null>);
+  return levels.some((l) => typeof l?.stars === 'number' && l.stars > 0)
+    || (typeof raw.bestEndlessWave === 'number' && raw.bestEndlessWave > 0)
+    || (Array.isArray(raw.seenEnemies) && raw.seenEnemies.length > 0)
+    || (typeof raw.run === 'object' && raw.run !== null);
+}
 
 export function migrate(raw: Record<string, unknown>): Record<string, unknown> {
   let current = raw;

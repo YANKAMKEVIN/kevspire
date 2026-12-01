@@ -18,7 +18,9 @@ import { createGame } from './sim/create';
 import { playReplayStart } from './sim/replay';
 import type { GameState } from './sim/state';
 import type { AppApi, ScreenId } from './ui/api';
-import { playbackEndModal, resultModal } from './ui/dialogs';
+import { playbackEndModal } from './ui/dialogs';
+import { resultModal } from './ui/result';
+import { verdict } from './meta/praise';
 import { encodeReplay, replayFileName } from './save/replayFile';
 import type { Replay } from './sim/replay';
 import { h } from './ui/dom';
@@ -194,6 +196,7 @@ export class App implements AppApi {
         quit: () => this.go('settings'),
         restart: () => this.watchReplay(playback),
         checkpoint: () => undefined,
+        tutorialDone: () => undefined,
         exportReplay: () => this.downloadReplay(playback),
       }, { bot: false, speed: this.launch.speed, showIntro: false, playback });
       (window as unknown as { __kevspire?: unknown }).__kevspire = { app: this, session: this.session };
@@ -218,6 +221,7 @@ export class App implements AppApi {
         this.save.run = JSON.parse(JSON.stringify({ ...s, events: [] })) as GameState;
         this.persist();
       },
+      tutorialDone: () => this.persist(),
     }, { bot: this.launch.bot, speed: this.launch.speed, showIntro: fresh });
     (window as unknown as { __kevspire?: unknown }).__kevspire = { app: this, session: this.session };
   }
@@ -228,23 +232,19 @@ export class App implements AppApi {
   }
 
   private onFinished(state: GameState): void {
+    const firstWin = (this.save.levels[String(state.levelId)]?.stars ?? 0) === 0;
     const outcome = recordResult(this.save, state);
     this.persist();
     const levelIndex = LEVELS.findIndex((l) => l.id === state.levelId);
     const next = LEVELS[levelIndex + 1];
     const won = state.phase === 'won';
-    const modal = resultModal(state, {
-      won: won || state.endless,
-      stars: outcome.stars,
-      eclats: outcome.eclatsGained,
-      newBest: outcome.newBest,
-      endless: state.levelId === ENDLESS_ID,
-      hasNext: !!next,
-    },
-    () => next && this.startLevel(next.id),
-    () => this.startLevel(state.levelId),
-    () => this.go('levels'),
-    () => { if (this.session) this.downloadReplay(this.session.replay); });
+    const v = verdict({ save: this.save, state, stars: outcome.stars, firstWin, newBest: outcome.newBest, leaks: this.session?.leaks ?? {} });
+    const modal = resultModal(state, { stars: outcome.stars, eclats: outcome.eclatsGained, endless: state.levelId === ENDLESS_ID, hasNext: !!next }, v, {
+      next: () => next && this.startLevel(next.id),
+      retry: () => this.startLevel(state.levelId),
+      menu: () => this.go('levels'),
+      exportReplay: () => { if (this.session) this.downloadReplay(this.session.replay); },
+    });
     setTimeout(() => {
       if (this.session?.state === state) {
         openDialog(this.ui, modal);
