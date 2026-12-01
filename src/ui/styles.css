@@ -8,6 +8,10 @@
   --creme: #f3e3c3;
   --cyan: #6ff3e0;
   --magenta: #ff5ac8;
+  /* Les deux pouvoirs : ambre (Éclat) et sarcelle (Rafale), toujours doublés d'un pictogramme. */
+  --eclat: #f2a03c;
+  --rafale: #3cc9c0;
+  --brun: #3a1d10;
   --verre: rgba(20, 24, 52, 0.78);
   --bord: linear-gradient(160deg, #ffe3a0, #c08a32 45%, #7a4f1e);
   --ombre: 0 10px 30px rgba(8, 6, 24, 0.55);
@@ -46,7 +50,11 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
 .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #a4581f, 0 4px 10px rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.6); }
 .btn.secondaire { color: var(--creme); text-shadow: none; background: linear-gradient(180deg, #4a3a78, var(--prune)); box-shadow: 0 5px 0 #20173a, 0 10px 22px rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.18); }
 .btn.secondaire:active { box-shadow: 0 1px 0 #20173a, inset 0 2px 0 rgba(255,255,255,.18); }
-.btn.corail { color: #fff; text-shadow: 0 1px 2px rgba(120,30,10,.5); background: linear-gradient(180deg, #ffa07f, var(--corail) 55%, #e0553a); box-shadow: 0 5px 0 #8f2f1c, 0 10px 22px rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.45); }
+/* Bouton principal de l'accueil : le seul gros bouton, sous le pouce. */
+.btn.principal { min-width: 264px; min-height: 60px; padding: 0 30px; border-radius: 20px; font-size: 21px; }
+/* Action rare (export du rejeu) : un simple lien, aussi haut qu'un bouton (cible du doigt, même pendant l'entrée de la fenêtre). */
+.btn.discret { min-height: 52px; font-size: 14px; font-weight: 800; color: var(--creme); text-shadow: none; text-decoration: underline; text-underline-offset: 3px; background: none; box-shadow: none; }
+.btn.discret:active { transform: none; box-shadow: none; opacity: .8; }
 .btn[disabled], .btn.off { filter: grayscale(.8) brightness(.7); pointer-events: none; }
 .btn .ico { font-size: 1.15em; }
 .rond {
@@ -66,11 +74,26 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
   background: linear-gradient(180deg, #fff7dc 10%, var(--or) 45%, #e9853a 80%); -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 3px 0 #6b3412) drop-shadow(0 10px 18px rgba(30,10,40,.6));
 }
-.logo .sous { margin-top: 10px; font-weight: 800; font-size: 14px; letter-spacing: .35em; text-transform: uppercase; color: var(--cyan); text-shadow: 0 0 12px rgba(111,243,224,.7); }
-.menu-titre { position: relative; margin-top: auto; margin-bottom: calc(6vh + var(--safe-bot)); display: flex; flex-direction: column; gap: 16px; width: min(320px, 82vw); }
-.menu-titre .ligne { display: flex; gap: 12px; justify-content: center; }
-.menu-titre .ligne .btn { flex: 1; padding: 0 10px; font-size: 15px; }
-.version { position: absolute; bottom: calc(8px + var(--safe-bot)); right: 12px; font-size: 11px; opacity: .55; }
+.logo .sous { margin-top: 10px; font-weight: 800; font-size: 14px; letter-spacing: .35em; text-transform: uppercase; color: var(--cyan); text-shadow: 0 1px 3px rgba(20,16,50,.95), 0 0 12px rgba(20,16,50,.8); }
+/* Le bouton principal est centré à 75,5 % de la hauteur (zone du pouce : entre 72 et 79 %). */
+.titre-action { position: absolute; left: 0; right: 0; top: 75.5%; transform: translateY(-50%); display: flex; justify-content: center; pointer-events: none; }
+.titre-action .btn { pointer-events: auto; }
+/* Le reste de l'accueil : quatre petits boutons discrets, tout en bas. */
+.titre-plus { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(max(26px, 3.5vh) + var(--safe-bot)); width: min(372px, calc(100vw - 24px)); display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.btn-discret {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 56px; border-radius: 14px;
+  font-weight: 800; font-size: 12.5px; color: var(--creme); background: rgba(20, 24, 52, .78); box-shadow: inset 0 0 0 1.5px rgba(255,200,87,.35);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: transform .08s ease;
+}
+.btn-discret .ico { font-size: 20px; }
+.btn-discret:active { transform: scale(.95); }
+.version { position: absolute; bottom: calc(5px + var(--safe-bot)); right: 12px; font-size: 11px; opacity: .85; text-shadow: 0 1px 2px rgba(8,6,24,.9); }
+@media (orientation: landscape) and (max-height: 500px) {
+  .titre-action { top: 58%; }
+  .btn.principal { min-height: 54px; }
+  .titre-plus { bottom: calc(18px + var(--safe-bot)); }
+  .btn-discret { min-height: 48px; }
+}
 .lucioles { position: absolute; inset: 0; pointer-events: none; }
 .luciole { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--or); box-shadow: 0 0 10px 3px rgba(255,200,87,.7); animation: flotte linear infinite; }
 @keyframes flotte { from { transform: translateY(10vh); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } to { transform: translateY(-70vh); opacity: 0; } }
@@ -91,10 +114,12 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
 .niveau.verrou .num { background: radial-gradient(circle at 35% 30%, #6d6290, #3d3360); color: #b9b0d8; box-shadow: 0 3px 0 #1d1735; }
 .niveau .infos { flex: 1; min-width: 0; }
 .niveau .nom { font-weight: 900; font-size: 17px; }
-.niveau .biome { font-size: 12px; opacity: .75; letter-spacing: .08em; text-transform: uppercase; }
+.niveau .biome { font-size: 12px; opacity: .85; letter-spacing: .08em; text-transform: uppercase; }
 .etoiles { display: inline-flex; gap: 2px; font-size: 20px; color: rgba(255,255,255,.18); }
 .etoiles .on { color: var(--or); filter: drop-shadow(0 0 6px rgba(255,200,87,.8)); }
-.niveau.verrou { opacity: .6; }
+/* Niveau verrouillé : le cadenas le dit, le texte reste lisible. */
+.niveau.verrou .num, .niveau.verrou .etoiles { opacity: .6; }
+.niveau.verrou .infos { opacity: .82; }
 .niveau.infini .num { background: radial-gradient(circle at 35% 30%, #c9fff6, var(--cyan) 55%, #2a9c95); box-shadow: 0 3px 0 #1d5f5c; }
 
 /* ---------- Atelier & bestiaire ---------- */
@@ -137,7 +162,7 @@ input[type=range] { width: 150px; height: 44px; margin: 0; accent-color: var(--o
 /* Anneau de focus visible au clavier seulement (le doigt et la souris n'en affichent pas). */
 :focus { outline: none; }
 :focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
-.btn:focus-visible, .rond:focus-visible, .choix-tour:focus-visible, .pouvoir:focus-visible { outline: 3px solid var(--cyan); outline-offset: 4px; }
+.btn:focus-visible, .btn-discret:focus-visible, .rond:focus-visible, .choix-tour:focus-visible, .pouvoir:focus-visible { outline: 3px solid var(--cyan); outline-offset: 4px; }
 .dialogue:focus-visible { outline: none; }
 /* Manette : le focus déplacé par la croix est toujours visible (le doigt ou la souris l'effacent). */
 .manette :focus { outline: 3px solid var(--cyan); outline-offset: 4px; }
@@ -153,4 +178,6 @@ input[type=range] { width: 150px; height: 44px; margin: 0; accent-color: var(--o
 @media (hover: hover) and (pointer: fine) { .raccourcis { display: block; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  /* La file de fin de partie arrive d'un seul coup. */
+  .file > [style*="--i"], .grosses-etoiles .on { animation-delay: 0s !important; }
 }

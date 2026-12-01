@@ -6,6 +6,7 @@ import '@fontsource/nunito/800.css';
 import '@fontsource/nunito/900.css';
 import './ui/styles.css';
 import './ui/hud.css';
+import './ui/guide.css';
 import { App, readLaunchOptions } from './app';
 import { initNatif } from './native/natif';
 

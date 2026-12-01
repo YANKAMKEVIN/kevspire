@@ -15,6 +15,7 @@ import { h } from '../ui/dom';
 import { openDialog } from '../ui/focus';
 import { handleKey, type KeyHost } from './keys';
 import { focusSlotMenu, slotAt, slotMenu, slotScreen } from './slots';
+import { Tutorial } from './tutorial';
 import { Hud } from '../ui/hud';
 import { recycleEvents } from '../sim/events';
 import { snapshotReplay } from '../save/replayFile';
@@ -29,6 +30,8 @@ export interface SessionHooks {
   checkpoint(state: GameState): void;
   /** Le joueur exporte le rejeu de la partie (arrêté sur l'état actuel). */
   exportReplay(replay: Replay): void;
+  /** Premier geste du tutoriel accompli : le drapeau de la sauvegarde est à écrire. */
+  tutorialDone(): void;
 }
 
 export interface SessionOptions {
@@ -69,6 +72,10 @@ export class GameSession implements KeyHost {
   private cursor = 0;
   /** Enregistrement de la partie depuis son ouverture (rejouable avec playReplay, utile pour reproduire un bug). */
   readonly replay: Replay;
+  /** Main fantôme du niveau 1 (nouveau joueur seulement), null une fois le guidage terminé. */
+  private tutorial: Tutorial | null;
+  /** Vies prises par chaque sorte de Brumâme depuis l'ouverture (pour expliquer une défaite). */
+  readonly leaks: Partial<Record<EnemyKind, number>> = {};
 
   constructor(
     readonly state: GameState,
@@ -94,6 +101,7 @@ export class GameSession implements KeyHost {
     if (opts.playback) this.hud.setHint('Rejeu : tu regardes une partie enregistrée');
     this.layer = h('div', { class: 'couche-jeu', style: 'position:absolute;inset:0;pointer-events:none' });
     this.uiRoot.replaceChildren(this.hud.root, this.layer);
+    this.tutorial = Tutorial.start(this.uiRoot, save, state, this.auto, () => hooks.tutorialDone());
     this.detach = attachGestures(canvas, {
       begin: () => { this.renderer.cam.dragging = true; this.renderer.cam.velocity = 0; },
       drag: (dy) => this.renderer.cam.dragBy(dy, this.state.floors.length),
@@ -149,6 +157,10 @@ export class GameSession implements KeyHost {
     this.hud.update(s);
     this.audio.setIntensity(s.phase === 'wave' ? Math.min(1, 0.4 + s.enemies.length / 40) : 0.1);
     if (this.popup && this.selected >= 0) this.positionPopup();
+    if (this.tutorial && !this.tutorial.update(this)) {
+      this.tutorial.destroy();
+      this.tutorial = null;
+    }
   }
 
   private runBot(): void {
@@ -208,6 +220,7 @@ export class GameSession implements KeyHost {
         this.maybeIntroduce(ev.kind);
         break;
       case 'leak':
+        this.leaks[ev.kind] = (this.leaks[ev.kind] ?? 0) + ev.amount;
         if (this.save.settings.haptics) navigator.vibrate?.(40);
         break;
       case 'won':

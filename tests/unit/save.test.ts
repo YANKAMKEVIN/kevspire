@@ -72,6 +72,27 @@ describe('sauvegarde', () => {
     store.setItem(SAVE_KEY, json);
     expect(loadSave(store).source).toBe('neuve');
   });
+  it('migre une sauvegarde v2 : un joueur qui a déjà joué ne revoit pas la main du tutoriel', () => {
+    const v2 = (over: Record<string, unknown>) => sanitize(migrate({ ...defaultSave(), version: 2, tutorialDone: false, ...over }));
+    expect(v2({}).tutorialDone).toBe(false);
+    expect(v2({}).version).toBe(SAVE_VERSION);
+    expect(v2({ levels: { '1': { stars: 2, bestLives: 12 } } }).tutorialDone).toBe(true);
+    expect(v2({ levels: { '1': { stars: 0, bestLives: 0 } } }).tutorialDone).toBe(false);
+    expect(v2({ bestEndlessWave: 3 }).tutorialDone).toBe(true);
+    expect(v2({ seenEnemies: ['grignot'] }).tutorialDone).toBe(true);
+    expect(v2({ run: createGame(1, 5) }).tutorialDone).toBe(true);
+    expect(v2({ tutorialDone: true }).tutorialDone).toBe(true);
+    // Une sauvegarde v1 traverse les deux migrations.
+    expect(sanitize(migrate({ version: 1, stars: [3], sound: true })).tutorialDone).toBe(true);
+    expect(sanitize(migrate({ version: 1, stars: [], sound: true })).tutorialDone).toBe(false);
+  });
+  it('le drapeau du tutoriel survit à un aller-retour', () => {
+    const store = memoryStore();
+    const d = defaultSave();
+    d.tutorialDone = true;
+    writeSave(store, d);
+    expect(loadSave(store).data.tutorialDone).toBe(true);
+  });
   it('refuse une sauvegarde venue du futur', () => {
     expect(() => migrate({ version: SAVE_VERSION + 1 })).toThrow();
   });

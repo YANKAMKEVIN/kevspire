@@ -9,7 +9,8 @@ import { slotPos } from '../data/geometry';
 import { slotAvailable } from '../sim/commands';
 import type { GameState } from '../sim/state';
 
-const SLOT_TOUCH_RADIUS = 52;
+/** Rayon du doigt autour d'un balcon (unités du monde) : au moins 38 px sur un téléphone de 320 px de large. */
+export const SLOT_TOUCH_RADIUS = 64;
 
 /** Balcon disponible le plus proche d'un point du monde, dans le rayon du doigt ; -1 sinon. */
 export function slotAt(state: GameState, x: number, y: number): number {

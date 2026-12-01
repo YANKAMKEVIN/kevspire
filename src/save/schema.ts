@@ -2,7 +2,7 @@ import type { EnemyKind } from '../core/types';
 import type { UpgradeRanks } from '../meta/upgrades';
 import type { GameState } from '../sim/state';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 export type Quality = 'auto' | 'haute' | 'eco';
 
@@ -25,6 +25,7 @@ export interface SaveData {
   bestEndlessWave: number;
   seenEnemies: EnemyKind[];
   settings: Settings;
+  /** Premier geste guidé accompli (niveau 1) : la main fantôme ne revient plus. */
   tutorialDone: boolean;
   /** Partie en cours, sauvegardée au début de chaque vague, pour pouvoir la reprendre. */
   run: GameState | null;

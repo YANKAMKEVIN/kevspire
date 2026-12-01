@@ -62,3 +62,14 @@ test('captures : victoire', async ({ page }) => {
   await expect(page.getByTestId('victoire')).toBeVisible({ timeout: 120_000 });
   await shot(page, 'victoire');
 });
+
+test('captures : défaite', async ({ page }) => {
+  await freshStart(page, '/?level=1&seed=1&speed=16');
+  await page.getByTestId('dialogue').click();
+  // Raccourci de test : le Cœur n'a plus qu'une vie et personne ne défend.
+  await page.evaluate(() => { (window as unknown as { __kevspire: { session: { state: { lives: number } } } }).__kevspire.session.state.lives = 1; });
+  await page.getByTestId('appel-vague').click();
+  await page.getByTestId('compris').click();
+  await expect(page.getByTestId('defaite')).toBeVisible({ timeout: 60_000 });
+  await shot(page, 'defaite');
+});

@@ -11,7 +11,7 @@ const ENEMY_SPRITE: Partial<Record<EnemyKind, string>> = { mereBrume: 'mere_brum
 let dialogId = 0;
 
 /** Fenêtre modale : rôle de dialogue nommé par son titre, focus gardé à l'intérieur. */
-function modal(testid: string, ...children: (HTMLElement | null)[]): HTMLElement {
+export function modal(testid: string, ...children: (HTMLElement | null)[]): HTMLElement {
   const title = children.find((c) => c?.tagName === 'H3');
   if (title) title.id = `titre-fenetre-${++dialogId}`;
   const el = h('div', { class: 'voile', 'data-testid': testid, role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': title?.id },
@@ -21,8 +21,8 @@ function modal(testid: string, ...children: (HTMLElement | null)[]): HTMLElement
 }
 
 /** Bouton « Exporter le rejeu » (pour signaler un bug : le fichier rejoue la partie à l'identique). */
-function exportButton(onExport: () => void): HTMLElement {
-  return h('button', { class: 'btn secondaire', 'data-testid': 'exporter-rejeu', onClick: onExport }, 'Exporter le rejeu');
+export function exportButton(onExport: () => void): HTMLElement {
+  return h('button', { class: 'btn discret', 'data-testid': 'exporter-rejeu', onClick: onExport }, 'Exporter le rejeu');
 }
 
 export function pauseModal(onResume: () => void, onRestart: () => void, onQuit: () => void, onExport?: () => void): HTMLElement {
@@ -52,44 +52,6 @@ function padShortcuts(): HTMLElement {
   return h('p', { class: 'raccourcis-manette', 'data-testid': 'raccourcis-manette' },
     k('◀'), k('▶'), ' ou ', k('LB'), k('RB'), ' balcons · ', k('▲'), k('▼'), ' défiler · ', k('A'), ' choisir · ', k('B'), ' retour · ',
     k('X'), ' vague · ', k('LT'), ' Éclat · ', k('RT'), ' Rafale · ', k('Y'), ' vitesse · ', k('Start'), ' pause');
-}
-
-export interface ResultInfo {
-  won: boolean;
-  stars: number;
-  eclats: number;
-  newBest: boolean;
-  endless: boolean;
-  hasNext: boolean;
-}
-
-export function resultModal(state: GameState, info: ResultInfo, onNext: () => void, onRetry: () => void, onMenu: () => void, onExport?: () => void): HTMLElement {
-  const starsRow = h('div', { class: 'grosses-etoiles' });
-  for (let i = 0; i < 3; i++) {
-    const st = icon('star', i < info.stars ? 'ico on' : 'ico');
-    st.style.animationDelay = `${0.25 + i * 0.25}s`;
-    starsRow.append(st);
-  }
-  const title = info.endless ? `Vague ${state.waveIndex}` : info.won ? 'Victoire !' : 'Le Cœur s’éteint…';
-  const text = info.endless
-    ? info.newBest ? 'Nouveau record d’ascension !' : 'La tour a tenu bon jusqu’ici.'
-    : info.won ? 'L’aube se lève sur la Flèche. Les Brumâmes reculent.' : 'Réorganise tes balcons et retente ta chance.';
-  return modal(info.won ? 'victoire' : 'defaite',
-    h('h3', {}, title),
-    !info.endless && info.won ? starsRow : null,
-    h('p', {}, text),
-    h('div', { class: 'bilan' },
-      h('div', {}, 'Brumâmes dissipées', h('b', {}, String(state.stats.kills))),
-      h('div', {}, 'Vies du Cœur', h('b', {}, `${state.lives}/${state.maxLives}`)),
-      h('div', {}, 'Or gagné', h('b', {}, String(state.stats.goldEarned))),
-      h('div', {}, 'Éclats gagnés', h('b', {}, `+${info.eclats}`)),
-    ),
-    h('div', { class: 'pile' },
-      info.won && info.hasNext ? h('button', { class: 'btn', 'data-testid': 'suivant', onClick: onNext }, icon('play'), 'Niveau suivant') : null,
-      h('button', { class: info.won && info.hasNext ? 'btn secondaire' : 'btn', 'data-testid': 'rejouer', onClick: onRetry }, 'Rejouer'),
-      h('button', { class: 'btn secondaire', 'data-testid': 'menu', onClick: onMenu }, 'Carte des niveaux'),
-      onExport ? exportButton(onExport) : null,
-    ));
 }
 
 const FLOOR_ART: Record<FloorKind, string> = { rempart: 'etage_a', atelier: 'etage_c', belvedere: 'etage_a', comptoir: 'etage_b', sanctuaire: 'etage_b' };

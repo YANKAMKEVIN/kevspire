@@ -63,7 +63,7 @@ export class Hud {
     this.wave = h('span', { 'data-testid': 'vague' });
     this.callMain = h('span');
     this.callSub = h('small');
-    this.callBtn = h('button', { class: 'btn corail appel', 'data-testid': 'appel-vague', onClick: () => handlers.callWave() },
+    this.callBtn = h('button', { class: 'btn appel', 'data-testid': 'appel-vague', onClick: () => handlers.callWave() },
       icon('wave'), h('span', { class: 'lignes' }, this.callMain, this.callSub));
     this.speedBtn = h('button', { class: 'rond vitesse', 'data-testid': 'vitesse', 'aria-label': 'Vitesse', onClick: () => handlers.toggleSpeed() }, '×1');
     this.abilities = {
