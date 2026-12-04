@@ -79,7 +79,7 @@ export function resultModal(state: GameState, info: ResultInfo, v: Verdict, on: 
       h('p', { class: 'pourquoi', 'data-testid': 'pourquoi' }, v.lines[0]),
       h('p', { class: 'regle', 'data-testid': 'regle' }, v.lines[1]),
       h('div', { class: 'pile' },
-        h('button', { class: 'btn', 'data-testid': 'rejouer', onClick: on.retry }, icon('play'), 'Réessayer'),
+        h('button', { class: 'btn', 'data-testid': 'rejouer', onClick: on.retry }, 'Réessayer'),
         h('div', { class: 'duo' }, menu), exportBtn));
   }
   const campaign = !info.endless;
@@ -103,8 +103,8 @@ export function resultModal(state: GameState, info: ResultInfo, v: Verdict, on: 
     ]),
     h('div', { class: 'pile' },
       toNext
-        ? h('button', { class: 'btn', 'data-testid': 'suivant', onClick: on.next }, icon('play'), 'Niveau suivant')
-        : h('button', { class: 'btn', 'data-testid': 'rejouer', onClick: on.retry }, icon('play'), 'Rejouer'),
+        ? h('button', { class: 'btn', 'data-testid': 'suivant', onClick: on.next }, 'Tourner la page')
+        : h('button', { class: 'btn', 'data-testid': 'rejouer', onClick: on.retry }, 'Rejouer'),
       h('div', { class: 'duo' }, toNext ? h('button', { class: 'btn secondaire', 'data-testid': 'rejouer', onClick: on.retry }, 'Rejouer') : null, menu),
       exportBtn),
     v.reward ? h('p', { class: 'suite-recompense', 'data-testid': 'suite' }, icon('star'), h('span', {}, v.reward)) : null,

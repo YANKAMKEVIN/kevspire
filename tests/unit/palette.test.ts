@@ -3,49 +3,63 @@ import { describe, expect, it } from 'vitest';
 import { type Deficiency, type Rgb, contrast, deltaE, hex, simulate } from '../support/vision';
 
 const read = (p: string) => readFileSync(new URL(`../../src/${p}`, import.meta.url), 'utf8');
-const css = read('ui/styles.css');
+const jetons = read('ui/identite/jetons.css');
 const token = (name: string): Rgb => {
-  const m = css.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`));
+  const m = jetons.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`));
   if (!m) throw new Error(`jeton introuvable : ${name}`);
   return hex(m[1]!);
 };
-/** Fond des panneaux : --verre (78 % d'opacité) posé sur le pire des cas, un décor blanc. */
-const verreSurBlanc: Rgb = [20, 24, 52].map((v) => Math.round(v * 0.78 + 255 * 0.22)) as Rgb;
 const DEFICIENCES: Deficiency[] = ['protanopie', 'deutéranopie', 'tritanopie'];
 
+describe('palette du livre pop-up : les quatre couleurs de la planche', () => {
+  it('violet, orange, vert anis et papier crème sont les jetons de base', () => {
+    expect(jetons).toMatch(/--violet:\s*#6b3fa0;/i);
+    expect(jetons).toMatch(/--orange:\s*#f58a2a;/i);
+    expect(jetons).toMatch(/--anis:\s*#b9e34b;/i);
+    expect(jetons).toMatch(/--papier:\s*#fff4dc;/i);
+  });
+});
+
 describe('palette : lisibilité', () => {
-  it('les textes clairs tiennent 4,5:1 sur la nuit, la prune et les panneaux en verre (même sur un décor blanc)', () => {
-    for (const bg of [token('nuit'), token('nuit-2'), token('prune'), verreSurBlanc]) {
-      for (const fg of ['creme', 'or', 'cyan'] as const) expect(contrast(token(fg), bg), `${fg} sur ${bg}`).toBeGreaterThanOrEqual(4.5);
-    }
-    for (const fg of ['corail', 'magenta'] as const) {
-      expect(contrast(token(fg), token('nuit')), `${fg} sur nuit`).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(token(fg), token('nuit-2')), `${fg} sur nuit-2`).toBeGreaterThanOrEqual(4.5);
+  it('l’encre tient 4,5:1 sur tous les papiers (crème, plis, violet pâle) et sur les aplats orange et anis', () => {
+    for (const bg of ['papier', 'papier-2', 'papier-3', 'papier-violet', 'orange', 'anis'] as const) {
+      expect(contrast(token('encre'), token(bg)), `encre sur ${bg}`).toBeGreaterThanOrEqual(4.5);
     }
   });
 
-  it('le texte brun des boutons d’action et de la consigne tient 4,5:1 (brun sur or ou sur crème, jamais noir sur blanc)', () => {
-    for (const bg of ['or', 'creme', 'eclat'] as const) expect(contrast(token('brun'), token(bg)), `brun sur ${bg}`).toBeGreaterThanOrEqual(4.5);
-    expect(css).not.toMatch(/--creme:\s*#fff(fff)?\b/i);
-    expect(css).not.toMatch(/--brun:\s*#000(000)?\b/i);
+  it('le papier crème et l’anis tiennent 4,5:1 sur les pages violettes, l’encre et l’alerte', () => {
+    for (const bg of ['violet', 'violet-page', 'violet-nuit', 'encre'] as const) {
+      for (const fg of ['papier', 'anis'] as const) expect(contrast(token(fg), token(bg)), `${fg} sur ${bg}`).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(contrast(token('papier'), token('alerte')), 'papier sur alerte').toBeGreaterThanOrEqual(4.5);
   });
 
-  it('une seule couleur d’action : plus aucun bouton corail, et pas de texte blanc sur fond saturé', () => {
-    const sources = ['ui/styles.css', 'ui/hud.css', 'ui/guide.css', 'ui/hud.ts', 'ui/screens.ts', 'ui/dialogs.ts', 'ui/result.ts'].map(read).join('\n');
-    expect(sources).not.toMatch(/\.btn\.corail|btn corail/);
-    // Le corail reste un signal (« il manque de l'or », rejeu divergent), jamais un bouton.
-    expect(css).toMatch(/--corail:\s*#ff7a59/);
+  it('les nuances de texte posées sur le papier (violet, anis foncé, alerte) tiennent 4,5:1', () => {
+    for (const fg of ['violet', 'anis-fonce', 'alerte'] as const) {
+      for (const bg of ['papier', 'papier-2'] as const) expect(contrast(token(fg), token(bg)), `${fg} sur ${bg}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('une seule couleur d’action : l’orange des languettes ; l’alerte reste un signal, jamais un bouton', () => {
+    const papier = read('ui/identite/papier.css');
+    // La languette de base est orange, en aplat : aucun dégradé, aucune autre couleur de bouton.
+    expect(papier).toMatch(/\.btn \{[^}]*background: var\(--orange\);/);
+    const sources = ['ui/identite/papier.css', 'ui/identite/livre.css', 'ui/styles.css', 'ui/hud.css', 'ui/fenetres.css', 'ui/guide.css', 'ui/hud.ts', 'ui/screens.ts', 'ui/dialogs.ts', 'ui/result.ts'].map(read).join('\n');
+    expect(sources).not.toMatch(/\.btn[^{]*\{[^}]*background:[^;]*var\(--alerte\)/);
+    expect(sources).not.toMatch(/\.btn\.(corail|alerte)|btn (corail|alerte)/);
+    expect(token('eclat')).toEqual(token('orange'));
   });
 });
 
 describe('palette : daltonisme', () => {
   it('deux couleurs qui portent une règle restent distinctes dans chaque simulation (ΔE ≥ 10)', () => {
     const pairs = [
-      ['or', 'corail'], // prix payable / trop cher, rejeu fidèle / divergent
-      ['creme', 'corail'], // prix normal / trop cher
-      ['or', 'cyan'], // étoile, éclat / rang acquis, étiquette « sensible » / « résiste »
+      ['violet', 'alerte'], // consigne « touche encore » / « il manque de l'or », rejeu fidèle / divergent
+      ['encre', 'alerte'], // prix payable / trop cher (étiquette du menu radial)
       ['eclat', 'rafale'], // les deux pouvoirs
-      ['magenta', 'cyan'], // alerte du Cœur / vague
+      ['orange', 'anis'], // étiquette « sensible » / « résiste », marque-page d'un niveau / de l'Ascension
+      ['orange', 'papier-3'], // étoile gagnée / étoile vide
+      ['violet', 'papier'], // rang acquis / case vide, choix retenu / non retenu
     ] as const;
     for (const d of DEFICIENCES) {
       for (const [a, b] of pairs) expect(deltaE(simulate(token(a), d), simulate(token(b), d)), `${a} / ${b} en ${d}`).toBeGreaterThanOrEqual(10);

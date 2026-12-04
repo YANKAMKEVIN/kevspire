@@ -37,7 +37,7 @@ export function replayPanel(api: AppApi): HTMLElement {
       h('button', { class: 'btn', 'data-testid': 'revoir-rejeu', onClick: () => api.watchReplay(replay) }, 'Revoir la partie'),
     );
   };
-  return h('div', { class: 'panel reglage rejeux' },
+  return h('div', { class: 'feuillet reglage rejeux' },
     h('label', {}, 'Rejeux', h('small', {}, 'Ouvre un fichier exporté depuis la pause ou la fin de partie pour le vérifier et le revoir.')),
     h('button', { class: 'btn secondaire', 'data-testid': 'ouvrir-rejeu', onClick: () => input.click() }, 'Ouvrir un rejeu'),
     input,

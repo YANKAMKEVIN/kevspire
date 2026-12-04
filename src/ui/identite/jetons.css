@@ -1,0 +1,36 @@
+/*
+ * Identité « livre pop-up » : jetons de design.
+ * Quatre couleurs imposées (violet, orange, vert anis, papier crème) et leurs nuances de carton.
+ * Une seule couleur d'action : l'orange des languettes à tirer.
+ */
+:root {
+  --violet: #6b3fa0;
+  --orange: #f58a2a;
+  --anis: #b9e34b;
+  --papier: #fff4dc;
+  /* Pages et fonds : le violet de la planche, plié puis dans l'ombre du livre. */
+  --violet-page: #5a3389;
+  --violet-nuit: #3b2163;
+  /* Encre des textes sur papier, et ombre portée franche (jamais floue) du carton superposé. */
+  --encre: #2a1645;
+  --ombre: #1f0f36;
+  /* Papier dans le pli ou au second plan. */
+  --papier-2: #f1dfb6;
+  --papier-3: #dcc48e;
+  --papier-violet: #dccfee;
+  /* Nuance lisible sur papier crème (4,5:1 au moins) : le « +N » d'une amélioration. */
+  --anis-fonce: #46600a;
+  /* Signal « il manque de l'or », rejeu refusé : jamais un bouton, toujours doublé d'un texte. */
+  --alerte: #b3261e;
+  /* Les deux pouvoirs : orange (Éclat) et anis (Rafale), toujours doublés d'un pictogramme. */
+  --eclat: #f58a2a;
+  --rafale: #b9e34b;
+  --dure: 4px 5px 0 var(--ombre);
+  --dure-petite: 3px 3px 0 var(--ombre);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+  --safe-g: env(safe-area-inset-left, 0px);
+  --safe-d: env(safe-area-inset-right, 0px);
+  --titre: 'Mochiy Pop One', 'Nunito', system-ui, sans-serif;
+  --texte: 'Nunito', system-ui, sans-serif;
+}

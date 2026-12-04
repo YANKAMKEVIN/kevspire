@@ -1,0 +1,79 @@
+/*
+ * Écran titre : le livre ouvert. La page du haut est debout, celle du bas à plat ; au pli, la tour
+ * se déplie pièce par pièce (ombres franches de carton) et les lucioles se balancent au bout de
+ * leurs tiges de papier. Unité --u : la scène garde ses proportions du petit au grand téléphone.
+ */
+.livre { --u: min(1.06vw, .46vh); --pli: 65%; background: var(--violet-page); }
+.page-haut { position: absolute; left: 0; right: 0; top: 0; height: var(--pli); overflow: hidden; background: var(--violet); }
+/* L'ombre franche que la page debout porte sur la page à plat. */
+.pli { position: absolute; left: 0; right: 0; top: var(--pli); height: 12px; background: var(--violet-nuit); pointer-events: none; }
+/* Fenêtre découpée dans la page : le ciel peint du jeu, bordé de papier crème. */
+.ciel {
+  position: absolute; left: 50%; bottom: 0; width: calc(var(--u) * 78); height: calc(var(--u) * 90); margin-left: calc(var(--u) * -39);
+  border: calc(var(--u) * 1.6) solid var(--papier); border-bottom: 0; border-radius: 50% 50% 0 0 / 34% 34% 0 0;
+  background-size: cover; background-position: center 30%; box-shadow: inset calc(var(--u) * 1.8) calc(var(--u) * 2) 0 var(--ombre);
+}
+.colline { position: absolute; border-radius: 50%; }
+.colline.a { left: -22%; bottom: calc(var(--u) * -12); width: 84%; height: calc(var(--u) * 26); background: var(--violet-nuit); }
+.colline.b { right: -30%; bottom: calc(var(--u) * -13); width: 92%; height: calc(var(--u) * 24); background: var(--violet-page); box-shadow: calc(var(--u) * -1.2) calc(var(--u) * -.6) 0 var(--ombre); }
+.colline.c { left: 4%; bottom: calc(var(--u) * -15); width: 130%; height: calc(var(--u) * 21); background: var(--anis); box-shadow: 0 calc(var(--u) * -1) 0 var(--anis-fonce); }
+
+/* ---------- Le pop-up : posé sur le pli ---------- */
+.popup { position: absolute; left: 0; right: 0; top: var(--pli); height: 0; pointer-events: none; }
+.pop-ombre { position: absolute; left: 50%; top: calc(var(--u) * 1.5); width: calc(var(--u) * 64); height: calc(var(--u) * 7); margin-left: calc(var(--u) * -29); border-radius: 50%; background: var(--violet-nuit); }
+.pop-tour { position: absolute; left: 50%; bottom: calc(var(--u) * 1.5); width: calc(var(--u) * 30); margin-left: calc(var(--u) * -15); display: flex; flex-direction: column-reverse; align-items: center; }
+/* Chaque pièce est découpée : liseré de papier crème, puis ombre franche sur la pièce de derrière. */
+.piece {
+  display: block; flex: none; width: 100%; height: auto; transform-origin: 50% 100%;
+  filter: drop-shadow(1.5px 0 0 var(--papier)) drop-shadow(-1.5px 0 0 var(--papier)) drop-shadow(0 1.5px 0 var(--papier)) drop-shadow(0 -1.5px 0 var(--papier)) drop-shadow(calc(var(--u) * 1.1) calc(var(--u) * 1.3) 0 var(--ombre));
+  animation: se-deplie .55s cubic-bezier(.3, 1.4, .5, 1) both, balance 5.5s ease-in-out infinite alternate;
+  animation-delay: calc(var(--rang) * .12s), calc(.7s + var(--rang) * .12s);
+}
+.piece.ile { width: calc(var(--u) * 74); margin-bottom: 0; }
+.piece.rdc { margin-bottom: calc(var(--u) * -9.5); }
+.piece.etage { margin-bottom: calc(var(--u) * -2.2); }
+.piece.sommet { width: 108%; margin-bottom: calc(var(--u) * -3.2); }
+.piece.coeur { width: 26%; margin-bottom: calc(var(--u) * -17); animation-name: se-deplie, flotte-coeur; animation-duration: .55s, 3.2s; }
+.piece:nth-child(even) { animation-direction: normal, alternate-reverse; }
+@keyframes se-deplie { from { transform: perspective(700px) rotateX(86deg); } }
+/* Mouvement au repos : le pop-up respire, comme un livre qu'on tient entrouvert. */
+@keyframes balance { from { transform: rotate(-.9deg); } to { transform: rotate(.9deg); } }
+@keyframes flotte-coeur { from { transform: translateY(0); } to { transform: translateY(calc(var(--u) * -1.6)); } }
+
+/* ---------- Lucioles : pastilles anis au bout d'une tige de papier ---------- */
+.lucioles { position: absolute; inset: 0; pointer-events: none; }
+.luciole { position: absolute; bottom: 0; width: 2px; margin-left: -1px; border-radius: 1px; background: rgba(255, 244, 220, .75); transform-origin: 50% 100%; animation: balance-tige ease-in-out infinite alternate; }
+.luciole::after { content: ''; position: absolute; left: 50%; top: calc(var(--u) * -1.7); width: calc(var(--u) * 3.4); height: calc(var(--u) * 3.4); margin-left: calc(var(--u) * -1.7); border-radius: 50%; background: var(--anis); box-shadow: 0 0 0 calc(var(--u) * 1.2) rgba(185, 227, 75, .3), calc(var(--u) * .7) calc(var(--u) * .8) 0 calc(var(--u) * .1) var(--ombre); }
+@keyframes balance-tige { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+
+/* ---------- Titre : lettres découpées, collées de travers en haut à gauche ---------- */
+.logo { position: absolute; left: calc(18px + var(--safe-g)); top: calc(3.6vh + var(--safe-top)); text-align: left; transform: rotate(-4deg); transform-origin: 0 100%; }
+.logo h1 { margin: 0; font-family: var(--titre); font-weight: 400; font-size: clamp(42px, 14.5vw, 72px); line-height: 1.05; letter-spacing: .01em; color: var(--papier); text-shadow: 3px 3px 0 var(--orange), 6px 7px 0 var(--ombre); }
+.logo .sous { display: inline-block; margin: 6px 0 0 4px; padding: 3px 10px; border-radius: 3px; font-weight: 900; font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--encre); background: var(--anis); box-shadow: var(--dure-petite); transform: rotate(5.5deg); transform-origin: 0 50%; }
+
+/* La languette principale est centrée à 75,5 % de la hauteur (zone du pouce : entre 72 et 79 %). */
+.titre-action { position: absolute; left: 0; right: 0; top: 75.5%; transform: translateY(-50%); display: flex; justify-content: center; pointer-events: none; }
+.titre-action .btn { pointer-events: auto; }
+/* Le reste de l'accueil : quatre onglets qui dépassent du bas du livre. */
+.titre-plus { position: absolute; left: 50%; transform: translateX(-50%); bottom: 0; width: min(380px, calc(100vw - 20px)); display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+.titre-plus .onglet { padding-bottom: calc(8px + var(--safe-bot)); }
+.page-bas { position: absolute; left: 0; right: 0; top: var(--pli); bottom: 0; overflow: hidden; pointer-events: none; }
+/* Sur la page à plat : une colline de papier d'où sortent les onglets. */
+.page-bas::after { content: ''; position: absolute; left: -30%; right: -30%; bottom: calc(var(--u) * -14 + var(--safe-bot)); height: calc(var(--u) * 30); border-radius: 50%; background: var(--violet-nuit); }
+.version { position: absolute; top: calc(var(--pli) + 20px); right: calc(12px + var(--safe-d)); font-size: 11px; font-weight: 800; color: var(--papier); opacity: .85; }
+
+/* Téléphone couché : le livre s'ouvre en double page, la tour à gauche, le titre et les languettes à droite. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .livre { --u: min(.56vw, .9vh); }
+  .page-haut { right: 50%; height: 100%; }
+  .pli { left: 50%; right: auto; top: 0; width: 12px; height: 100%; }
+  .popup { right: 50%; top: 96%; }
+  .page-bas { left: 50%; top: 0; }
+  .logo { left: calc(50% + 34px); top: calc(7vh + var(--safe-top)); }
+  .logo h1 { font-size: clamp(38px, 12vh, 54px); }
+  .titre-action { left: 50%; top: 57%; }
+  .btn.principal { min-height: 56px; }
+  .titre-plus { left: 75%; width: min(380px, calc(50vw - 28px - var(--safe-d))); }
+  .onglet { min-height: 50px; }
+  .version { top: calc(6px + var(--safe-top)); }
+}

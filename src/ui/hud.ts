@@ -19,11 +19,11 @@ function abilityButton(kind: 'eclat' | 'rafale', onClick: () => void): { el: HTM
   svg.setAttribute('class', 'anneau');
   const bg = document.createElementNS(svgNS, 'circle');
   bg.setAttribute('cx', '35'); bg.setAttribute('cy', '35'); bg.setAttribute('r', '30');
-  bg.setAttribute('stroke', 'rgba(20,20,40,.7)');
+  bg.setAttribute('stroke', 'rgba(42,22,69,.14)');
   const ring = document.createElementNS(svgNS, 'circle');
   ring.setAttribute('cx', '35'); ring.setAttribute('cy', '35'); ring.setAttribute('r', '30');
-  ring.setAttribute('stroke', kind === 'eclat' ? '#ffe08a' : '#c8fff7');
-  ring.setAttribute('stroke-linecap', 'round');
+  // Le bord de la roue se remplit de violet pendant la recharge.
+  ring.setAttribute('stroke', '#6b3fa0');
   ring.setAttribute('transform', 'rotate(-90 35 35)');
   ring.setAttribute('stroke-dasharray', String(RING));
   svg.append(bg, ring);
@@ -33,7 +33,7 @@ function abilityButton(kind: 'eclat' | 'rafale', onClick: () => void): { el: HTM
   return { el, ring, rest };
 }
 
-/** Interface en jeu : ressources en haut, pouvoirs et vague en bas. Mise à jour sans recréer le DOM. */
+/** Interface en jeu (étiquettes de papier, roues de carton, languette d'appel) : ressources en haut, pouvoirs et vague en bas. Mise à jour sans recréer le DOM. */
 export class Hud {
   readonly root: HTMLElement;
   private gold: HTMLElement;
@@ -57,15 +57,15 @@ export class Hud {
 
   constructor(handlers: HudHandlers) {
     this.gold = h('span', { 'data-testid': 'or' });
-    this.goldPill = h('div', { class: 'pastille' }, icon('coin'), this.gold);
+    this.goldPill = h('div', { class: 'etiquette' }, icon('coin'), this.gold);
     this.lives = h('span', { 'data-testid': 'vies' });
-    this.livesPill = h('div', { class: 'pastille' }, icon('heart'), this.lives);
+    this.livesPill = h('div', { class: 'etiquette' }, icon('heart'), this.lives);
     this.wave = h('span', { 'data-testid': 'vague' });
     this.callMain = h('span');
     this.callSub = h('small');
     this.callBtn = h('button', { class: 'btn appel', 'data-testid': 'appel-vague', onClick: () => handlers.callWave() },
       icon('wave'), h('span', { class: 'lignes' }, this.callMain, this.callSub));
-    this.speedBtn = h('button', { class: 'rond vitesse', 'data-testid': 'vitesse', 'aria-label': 'Vitesse', onClick: () => handlers.toggleSpeed() }, '×1');
+    this.speedBtn = h('button', { class: 'corne vitesse', 'data-testid': 'vitesse', 'aria-label': 'Vitesse', onClick: () => handlers.toggleSpeed() }, '×1');
     this.abilities = {
       eclat: abilityButton('eclat', () => handlers.ability('eclat')),
       rafale: abilityButton('rafale', () => handlers.ability('rafale')),
@@ -73,9 +73,9 @@ export class Hud {
     this.hint = h('div', { class: 'indice', 'data-testid': 'indice', role: 'status', 'aria-live': 'polite', style: 'display:none' });
     this.root = h('div', { class: 'hud', style: 'position:absolute;inset:0;pointer-events:none' },
       h('div', { class: 'hud-haut' },
-        this.goldPill, this.livesPill, h('div', { class: 'pastille vague' }, icon('wave'), this.wave),
+        this.goldPill, this.livesPill, h('div', { class: 'etiquette vague' }, icon('wave'), this.wave),
         h('div', { class: 'espace' }),
-        h('button', { class: 'rond', 'aria-label': 'Pause', 'data-testid': 'pause', onClick: () => handlers.pause() }, icon('pause')),
+        h('button', { class: 'corne', 'aria-label': 'Pause', 'data-testid': 'pause', onClick: () => handlers.pause() }, icon('pause')),
       ),
       this.hint,
       h('div', { class: 'hud-bas' },

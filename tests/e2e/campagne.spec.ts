@@ -5,7 +5,7 @@ test.use({ deviceScaleFactor: 1 });
 
 /**
  * Parcours complet automatisé dans le vrai jeu (rendu, interface, sauvegarde) :
- * le bot enchaîne les 9 niveaux via le bouton « Niveau suivant », puis on vérifie la carte.
+ * le bot enchaîne les 9 niveaux via la languette « Tourner la page », puis on vérifie la carte.
  */
 test('la campagne entière se termine et débloque l’Ascension infinie', async ({ page }) => {
   test.setTimeout(20 * 60_000);

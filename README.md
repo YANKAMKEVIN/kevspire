@@ -11,7 +11,7 @@ npm install
 npm run dev        # puis ouvrir l'adresse affichée (aussi depuis un téléphone sur le même réseau : npm run dev -- --host)
 ```
 
-- **Accueil** : un seul gros bouton sous le pouce (« Jouer », puis « Niveau N » ou « Reprendre ») lance la partie en un toucher ; niveaux, atelier, bestiaire et réglages sont quatre petits boutons en bas d'écran.
+- **Accueil** : le livre s'ouvre sur une seule grande languette à tirer, sous le pouce (« Déplier », puis « Déplier le niveau N » ou « Rouvrir ») : elle lance la partie en un toucher ; niveaux, atelier, bestiaire et réglages sont quatre onglets au bas du livre.
 - **Premier niveau guidé** : une main fantôme désigne le balcon, la Baliste, puis le bouton de vague (cible éclairée, reste assombri). On touche à travers elle ; elle s'efface pour de bon dès la première tourelle posée et la première vague lancée.
 - **Toucher un balcon** : menu radial des 5 tourelles. Premier appui = aperçu (portée + fiche), second appui = construction.
 - **Toucher une tourelle** : améliorer (3 niveaux) ou revendre (70 %).
@@ -49,7 +49,7 @@ La CI (`.github/workflows/android.yml`) construit l’APK, le fait jouer au doig
 |---|---|
 | `npm run typecheck` | TypeScript strict (`noUncheckedIndexedAccess`, etc.) |
 | `npm run lint` | ESLint, fichiers limités à 400 lignes (pas de fichier-dieu) |
-| `npm test` | 299 tests Vitest (dont l'interface sous happy-dom), dont **la campagne entière jouée par le bot**, son **rejeu à l'identique**, le **guidage du premier geste**, les **textes de fin de partie** et la **palette** (contrastes, simulation des trois daltonismes) |
+| `npm test` | 315 tests Vitest (dont l'interface sous happy-dom), dont **la campagne entière jouée par le bot**, son **rejeu à l'identique**, le **guidage du premier geste**, les **textes de fin de partie** et la **palette** (contrastes, simulation des trois daltonismes) |
 | `npm run balance` | Audit d'équilibrage headless : chaque niveau gagné par le bot sur 5 graines, perdu par un joueur passif ou paresseux (`-- --check` échoue sinon, lancé en CI). `-- 9 --graines=50` : balayage plus large, pour information |
 | `npm run e2e` | Playwright sur un Pixel 7 émulé : parcours joueur, **gestes tactiles réels** (poser, améliorer, vendre, faire défiler), onglet caché, résolution plafonnée, campagne complète dans le vrai jeu, **export, vérification et visionnage d'un rejeu**, **mesure de perf** (travail par image et allocations pendant le niveau 9, chiffres dans `test-results/perf.json`), **partie entière au clavier**, **à la manette** (manette simulée), **petits téléphones et paysage** (320 px, 360 px, Pixel 7 couché : boutons ≥ 44 px, rien de coupé), la **grille top 10** (`tests/e2e/grille.spec.ts`, voir plus bas) et **18 captures de référence** (14 écrans sur téléphone, 4 sur ordinateur, dans `tests/e2e/captures/` ; le canvas vivant est masqué, on compare l'interface). `PW_PORT` pour changer de port ; le serveur est toujours lancé par Playwright sur 127.0.0.1 (jamais un serveur déjà ouvert) et un contrôle vérifie que la page servie est bien Kevspire ; `PW_CHROMIUM` pour utiliser un Chromium déjà installé |
 | `npx playwright test visuel bureau --update-snapshots` | Régénère les captures après un changement visible voulu (relire les images avant de les committer) |
@@ -63,15 +63,15 @@ Le jeu est tenu à la grille tirée de la QA des dix jeux mobiles les plus tél�
 
 | Point | Mesure vérifiée |
 |---|---|
-| Accueil | un seul bouton d'action doré, centré entre 72 et 79 % de la hauteur, au moins 240 × 52 px (412 × 915, 360 × 640 et 320 × 568) ; quatre boutons discrets en dessous |
-| Avant de jouer | 2 touchers au plus entre l'accueil et le premier geste (« Jouer », puis la phrase de Lumi), premier geste en moins de 10 s |
+| Accueil | une seule languette d'action orange, centrée entre 72 et 79 % de la hauteur, au moins 240 × 52 px (412 × 915, 360 × 640 et 320 × 568) ; quatre onglets en dessous |
+| Avant de jouer | 2 touchers au plus entre l'accueil et le premier geste (« Déplier », puis la phrase de Lumi), premier geste en moins de 10 s |
 | Premier geste | main fantôme visible, qui ne vole aucun toucher ; drapeau `tutorialDone` écrit dans la sauvegarde ; main disparue ensuite, y compris après rechargement |
 | Couleurs | contraste réel de chaque texte à l'écran (pixels du fond lus sous le texte, alpha composé) d'au moins 4,5:1, des menus à la fin de partie |
 | Cibles | tout bouton visible fait au moins 44 × 44 px ; le cercle éclairé d'un balcon est exactement la zone qui répond au doigt |
 | Victoire | 8 titres qui varient, phrase qui nomme la performance, éléments en file toutes les 300 ms (d'un seul coup si le système demande moins de mouvement), prochaine récompense en dernier |
 | Défaite | courte, elle dit à quelle vague et par quelle Brumâme le Cœur est tombé, avec la règle à retenir ; « Réessayer » relance en un toucher |
 
-Les modules purs correspondants : `game/guide.ts` (quoi désigner selon l'état), `meta/praise.ts` (titres, performance, raison d'une défaite, récompense suivante), `meta/home.ts` (action du gros bouton). La palette est vérifiée par `tests/unit/palette.test.ts` : une seule couleur d'action (l'or), aucune information portée par la couleur seule, et au moins ΔE 10 entre deux couleurs qui portent une règle, en protanopie, deutéranopie et tritanopie.
+Les modules purs correspondants : `game/guide.ts` (quoi désigner selon l'état), `meta/praise.ts` (titres, performance, raison d'une défaite, récompense suivante), `meta/home.ts` (action du gros bouton). La palette est vérifiée par `tests/unit/palette.test.ts` : une seule couleur d'action (l'orange des languettes), aucune information portée par la couleur seule, et au moins ΔE 10 entre deux couleurs qui portent une règle, en protanopie, deutéranopie et tritanopie.
 
 ## Architecture
 
@@ -99,7 +99,21 @@ src/
 
 Illustration peinte « crépuscule chaleureux » : bois miel, laiton et pierre crème pour la tour et les Gardiens, encre indigo et yeux cyan pour les Brumâmes. Les images ont été générées avec Codex à partir d'une bible de style commune (voir `tools/art/`), puis optimisées par `npm run assets <dossier>`.
 
-Polices : Fraunces (titres) et Nunito (interface), embarquées.
+### Interface : un livre pop-up
+
+Le menu est un objet du monde du jeu : un livre pop-up. Cinq choix, propres à Kevspire :
+
+| Choix | Kevspire |
+| --- | --- |
+| Matière | papier découpé et carton superposé ; toutes les ombres sont franches (décalées, jamais floues) |
+| Lettrage | Mochiy Pop One, en lettres découpées collées de travers (titres) ; Nunito pour le texte |
+| Bouton | la languette à tirer (pli en pointillés, trou pour le doigt) ; onglets du livre pour naviguer, coins cornés pour revenir, mettre en pause ou fermer |
+| Verbe | « Déplier » à la place de « Jouer » (« Rouvrir » une partie, « Tourner la page » vers le niveau suivant) |
+| Mouvement au repos | le pop-up respire : la tour dépliée balance pièce par pièce et les lucioles oscillent au bout de leurs tiges |
+
+Palette : violet `#6B3FA0`, orange `#F58A2A` (la seule couleur d'action), vert anis `#B9E34B`, papier crème `#FFF4DC`. Les jetons sont dans `src/ui/identite/jetons.css`, la matière (feuillet, languette, onglet, coin corné, étiquette) dans `identite/papier.css`, le livre de l'écran titre dans `identite/livre.css` et `ui/popup.ts`. `tests/unit/identite.test.ts` et `tests/e2e/identite.spec.ts` gardent l'identité : aucune ombre floue, aucun verre dépoli, police de titre embarquée avec ses accents, libellés longs, portrait et paysage.
+
+Polices : Mochiy Pop One (titres, sous-ensemble latin) et Nunito (interface), embarquées.
 
 ## À décider par Kevin
 

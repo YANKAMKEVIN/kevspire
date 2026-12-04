@@ -24,34 +24,34 @@ function api(save = defaultSave()) {
   return { a, calls };
 }
 
-describe('accueil : un seul gros bouton, le reste discret', () => {
-  it('nouveau joueur : « Jouer » lance le niveau 1 en un toucher', () => {
+describe('accueil : une seule grande languette, le reste en onglets', () => {
+  it('nouveau joueur : « Déplier » lance le niveau 1 en un toucher', () => {
     const root = document.createElement('div');
     const { a, calls } = api();
     renderTitle(root, a);
     expect(root.querySelectorAll('.btn')).toHaveLength(1);
     const main = root.querySelector<HTMLElement>('[data-principal]')!;
-    expect(main.textContent).toBe('Jouer');
+    expect(main.textContent).toBe('Déplier');
     expect(main.dataset.testid).toBe('principal');
     main.click();
     expect(calls.startLevel).toHaveBeenCalledWith(1);
     expect(calls.go).not.toHaveBeenCalled();
-    // Niveaux, atelier, bestiaire, réglages : quatre petits boutons, chacun avec un pictogramme et un libellé.
-    const small = Array.from(root.querySelectorAll<HTMLElement>('.btn-discret'));
+    // Niveaux, atelier, bestiaire, réglages : quatre onglets du livre, chacun avec un pictogramme et un libellé.
+    const small = Array.from(root.querySelectorAll<HTMLElement>('.onglet'));
     expect(small.map((b) => b.dataset.testid)).toEqual(['jouer', 'atelier', 'bestiaire', 'reglages']);
     for (const b of small) expect(b.querySelector('svg') && b.textContent).toBeTruthy();
     small[0]!.click();
     expect(calls.go).toHaveBeenCalledWith('levels');
   });
 
-  it('joueur revenu : « Niveau N », ou « Reprendre » quand une partie attend', () => {
+  it('joueur revenu : « Déplier le niveau N », ou « Rouvrir » quand une partie attend', () => {
     const save = defaultSave();
     save.levels['1'] = { stars: 2, bestLives: 12 };
     const root = document.createElement('div');
     const one = api(save);
     renderTitle(root, one.a);
     const next = root.querySelector<HTMLElement>('[data-principal]')!;
-    expect(next.textContent).toBe('Niveau 2');
+    expect(next.textContent).toBe('Déplier le niveau 2');
     next.click();
     expect(one.calls.startLevel).toHaveBeenCalledWith(2);
 
@@ -59,7 +59,7 @@ describe('accueil : un seul gros bouton, le reste discret', () => {
     const two = api(save);
     renderTitle(root, two.a);
     const resume = root.querySelector<HTMLElement>('[data-principal]')!;
-    expect(resume.textContent).toBe('Reprendre · Niveau 2');
+    expect(resume.textContent).toBe('Rouvrir · Niveau 2');
     expect(resume.dataset.testid).toBe('reprendre');
     resume.click();
     expect(two.calls.resumeRun).toHaveBeenCalledOnce();
@@ -97,7 +97,7 @@ describe('fin de partie : la file et l’échec court', () => {
     // Les compteurs du bilan défilent jusqu'à leur valeur.
     expect(Array.from(el.querySelectorAll<HTMLElement>('.bilan [data-valeur]')).map((b) => b.dataset.valeur)).toEqual(['74', '771', '3']);
     expect(focusables(el)[0]?.dataset.testid).toBe('suivant');
-    expect(css('hud.css')).toMatch(/\.file > \[style\*="--i"\] \{[^}]*animation-delay: calc\(var\(--i\) \* \.3s\)/);
+    expect(css('fenetres.css')).toMatch(/\.file > \[style\*="--i"\] \{[^}]*animation-delay: calc\(var\(--i\) \* \.3s\)/);
     expect(css('styles.css')).toMatch(/prefers-reduced-motion: reduce[\s\S]*\.file > \[style\*="--i"\][^{]*\{ animation-delay: 0s !important; \}/);
   });
 
