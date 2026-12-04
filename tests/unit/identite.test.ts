@@ -106,9 +106,7 @@ describe('matière : papier découpé, ombres franches', () => {
   it('mouvement : animations sur transform et opacity seulement, coupées si le système demande moins de mouvement', () => {
     for (const m of sansCommentaires.matchAll(/@keyframes\s+([\w-]+)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g)) {
       const props = [...m[2]!.matchAll(/([a-z-]+)\s*:/g)].map((p) => p[1]!);
-      // « alerte » colore brièvement l'étiquette des vies : une peinture, pas une mise en page.
-      const permis = m[1] === 'alerte' ? ['transform', 'opacity', 'background'] : ['transform', 'opacity'];
-      for (const p of props) expect(permis, `@keyframes ${m[1]} anime ${p}`).toContain(p);
+      for (const p of props) expect(['transform', 'opacity'], `@keyframes ${m[1]} anime ${p}`).toContain(p);
     }
     expect(css('styles.css')).toMatch(/prefers-reduced-motion: reduce\) \{\s*\*, \*::before, \*::after \{ animation-duration: \.01ms !important;/);
   });
@@ -208,9 +206,11 @@ describe('menus et HUD : la même matière partout', () => {
     expect(hud.root.querySelector('[data-testid="appel-vague"]')?.className).toBe('btn appel');
     expect(hud.root.querySelector('[data-testid="pause"]')?.className).toBe('corne');
     expect(hud.root.querySelector('[data-testid="vitesse"]')?.className).toBe('corne vitesse');
-    // L'étiquette est découpée (biseau côté ficelle) : son ombre franche est portée par la rangée.
-    expect(css('hud.css')).toMatch(/\.etiquette \{[^}]*clip-path: polygon\(/);
-    expect(css('hud.css')).toMatch(/\.hud-haut \{[^}]*filter: drop-shadow\(3px 3px 0 var\(--ombre\)\)/);
+    // L'étiquette est découpée (biseau côté ficelle) : papier et ombre franche sont deux découpes sous le texte.
+    expect(css('hud.css')).toMatch(/\.etiquette::before, \.etiquette::after \{[^}]*clip-path: polygon\(/);
+    expect(css('hud.css')).toMatch(/\.etiquette::before \{ background: var\(--ombre\); transform: translate\(3px, 3px\); \}/);
+    // Perf mobile : aucun filtre dans le HUD ni sur la main du guide (ils seraient recalculés à chaque image du canvas).
+    expect((css('hud.css') + css('guide.css')).replace(/\/\*[\s\S]*?\*\//g, '').match(/filter:[^;]*/g) ?? []).toEqual(['filter: grayscale(.7)', 'filter: brightness(0)']);
   });
 
   it('fenêtres, réplique de Lumi et fiches : des feuillets, plus aucun panneau de verre', () => {

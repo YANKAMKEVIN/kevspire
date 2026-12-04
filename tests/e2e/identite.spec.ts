@@ -165,10 +165,14 @@ test('identité : une fenêtre se déplie sans rétrécir ses cibles, sur deux �
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await fresh(page, '/?level=1&seed=1');
   await page.getByTestId('dialogue').tap();
-  // HUD : étiquettes de papier (encre sur crème), ombre franche portée par la rangée.
-  const tag = await page.locator('.etiquette').first().evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el).backgroundColor, getComputedStyle(el).clipPath !== 'none']);
-  expect(tag).toEqual(['rgb(42, 22, 69)', 'rgb(255, 244, 220)', true]);
-  expect(await page.locator('.hud-haut').evaluate((el) => getComputedStyle(el).filter)).toBe('drop-shadow(rgb(31, 15, 54) 3px 3px 0px)');
+  // HUD : étiquettes de papier découpé (encre sur crème) et leur ombre franche, sans aucun filtre en jeu.
+  const tag = await page.locator('.etiquette').first().evaluate((el) => {
+    const papier = getComputedStyle(el, '::after');
+    const ombre = getComputedStyle(el, '::before');
+    return [getComputedStyle(el).color, papier.backgroundColor, papier.clipPath !== 'none', ombre.backgroundColor, ombre.transform];
+  });
+  expect(tag).toEqual(['rgb(42, 22, 69)', 'rgb(255, 244, 220)', true, 'rgb(31, 15, 54)', 'matrix(1, 0, 0, 1, 3, 3)']);
+  expect(await page.locator('.hud, .hud *').evaluateAll((els) => els.filter((e) => getComputedStyle(e).filter !== 'none' || getComputedStyle(e).backdropFilter !== 'none').length)).toBe(0);
   await page.getByTestId('pause').tap();
   await expect(page.getByTestId('pause-modale')).toBeVisible();
   // Dès la première image de l'ouverture, les languettes ont leur taille de doigt.

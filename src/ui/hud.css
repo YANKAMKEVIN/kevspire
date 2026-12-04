@@ -1,16 +1,20 @@
 /* ---------- HUD en jeu : étiquettes de papier, roues de carton et languette d'appel ---------- */
-/* L'ombre franche est portée par la rangée entière (les étiquettes sont découpées en biseau). */
-.hud-haut { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 9px; padding: calc(10px + var(--safe-top)) calc(12px + var(--safe-d)) 0 calc(12px + var(--safe-g)); pointer-events: none; filter: drop-shadow(3px 3px 0 var(--ombre)); }
+.hud-haut { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 9px; padding: calc(10px + var(--safe-top)) calc(12px + var(--safe-d)) 0 calc(12px + var(--safe-g)); pointer-events: none; }
 .hud-haut > * { pointer-events: auto; }
-.hud-haut .corne { box-shadow: none; }
-/* Étiquette à œillet : biseautée côté ficelle, un rien de travers. */
-.etiquette { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px 0 16px; font-weight: 900; font-size: 18px; color: var(--encre); background: var(--papier); clip-path: polygon(11px 0, 100% 0, 100% 100%, 11px 100%, 0 68%, 0 32%); font-variant-numeric: tabular-nums; transform: rotate(-2deg); }
+/*
+ * Étiquette à œillet : biseautée côté ficelle, un rien de travers. Le papier et son ombre franche sont deux
+ * découpes posées sous le texte (aucun filtre en jeu : rien à recalculer quand le canvas change dessous).
+ */
+.etiquette { position: relative; z-index: 0; display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px 0 16px; font-weight: 900; font-size: 18px; color: var(--encre); font-variant-numeric: tabular-nums; transform: rotate(-2deg); }
+.etiquette::before, .etiquette::after { content: ''; position: absolute; inset: 0; z-index: -1; clip-path: polygon(11px 0, 100% 0, 100% 100%, 11px 100%, 0 68%, 0 32%); }
+.etiquette::before { background: var(--ombre); transform: translate(3px, 3px); }
+.etiquette::after { background: var(--fond, var(--papier)); }
 .etiquette:nth-child(2) { transform: rotate(1.5deg); }
 .etiquette .ico { font-size: 23px; }
-.etiquette.vague { font-size: 15px; background: var(--anis); transform: rotate(-1deg); }
+.etiquette.vague { --fond: var(--anis); font-size: 15px; transform: rotate(-1deg); }
 .etiquette.vague .ico { font-size: 19px; }
 .etiquette.alerte { animation: alerte .5s ease 2; }
-@keyframes alerte { 50% { transform: scale(1.18) rotate(-6deg); background: var(--orange); } }
+@keyframes alerte { 50% { transform: scale(1.22) rotate(-7deg); } }
 .etiquette.gain { animation: gain .35s ease; }
 @keyframes gain { 50% { transform: scale(1.12) rotate(-4deg); } }
 .espace { flex: 1; }
