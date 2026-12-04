@@ -29,7 +29,7 @@ export function buildRadial(state: GameState, slot: number, x: number, y: number
   const spread = Math.PI * 0.95;
   // Balcon bas sur l'écran : la fiche s'affiche en haut, sinon elle recouvrirait l'éventail (petits téléphones).
   const low = y + RADIUS + 50 > window.innerHeight - FICHE_ZONE;
-  const fiche = h('div', { class: `panel fiche${low ? ' haut' : ''}`, style: 'display:none' });
+  const fiche = h('div', { class: `feuillet fiche${low ? ' haut' : ''}`, style: 'display:none' });
   let armed: TowerKind | null = null;
   TOWER_ORDER.forEach((kind, i) => {
     const a = center - spread / 2 + (spread * i) / (TOWER_ORDER.length - 1);
@@ -77,7 +77,7 @@ function showTowerCard(fiche: HTMLElement, state: GameState, kind: TowerKind, co
       h('div', { class: 'stat' }, 'Dégâts', h('b', {}, String(lv.damage))),
       h('div', { class: 'stat' }, 'Portée', h('b', {}, String(Math.round(lv.range * state.modifiers.rangeMul)))),
       h('div', { class: 'stat' }, 'Cible', h('b', {}, def.hitsAir ? (def.hitsGround ? 'Tout' : 'Air') : 'Sol'))),
-    h('div', { style: 'text-align:center;font-weight:800;font-size:14px;color:' + (cheap ? 'var(--or)' : 'var(--corail)') },
+    h('div', { class: `consigne${cheap ? '' : ' manque'}` },
       cheap ? `Touche encore pour construire (${cost} or)` : `Il manque ${cost - Math.floor(state.gold)} or`),
   );
 }
@@ -94,7 +94,7 @@ export function towerPanel(state: GameState, slot: number, hd: BuildHandlers): H
   const floorKind = floor >= 0 ? state.floors[floor] : null;
   const delta = (a: number, b: number | undefined) => (b !== undefined && b > a ? h('span', { class: 'plus' }, ` +${Math.round(b - a)}`) : null);
   const rate = def.kind === 'phare' ? 'Rayon' : `${s.rate.toFixed(1)}/s`;
-  return h('div', { class: 'panel fiche', 'data-testid': 'fiche-tourelle' },
+  return h('div', { class: 'feuillet fiche', 'data-testid': 'fiche-tourelle' },
     h('div', { class: 'tete' }, h('img', { src: assetUrl(tower.kind), alt: '' }),
       h('div', {},
         h('div', { class: 'nom' }, `${def.name} · niv. ${tower.level}`),
@@ -108,7 +108,7 @@ export function towerPanel(state: GameState, slot: number, hd: BuildHandlers): H
       upCost === null
         ? h('button', { class: 'btn off' }, 'Niveau max')
         : h('button', { class: `btn${state.gold >= upCost ? '' : ' off'}`, 'data-testid': 'ameliorer', onClick: (e) => { e.stopPropagation(); hd.upgrade(slot); } }, icon('up'), `${upCost}`),
-      h('button', { class: 'rond', 'aria-label': 'Fermer', style: 'flex:none', onClick: (e) => { e.stopPropagation(); hd.close(); } }, icon('close')),
+      h('button', { class: 'corne', 'aria-label': 'Fermer', onClick: (e) => { e.stopPropagation(); hd.close(); } }, icon('close')),
     ),
   );
 }

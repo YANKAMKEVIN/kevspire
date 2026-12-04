@@ -1,0 +1,59 @@
+/*
+ * La matière : papier découpé et carton superposé. Toutes les ombres sont franches (décalées,
+ * sans flou), comme des épaisseurs de carton. Les boutons sont des languettes à tirer.
+ */
+
+/* ---------- Feuillet : une feuille de papier crème posée sur la page ---------- */
+.feuillet { position: relative; color: var(--encre); background: var(--papier); border-radius: 5px; box-shadow: var(--dure); }
+
+/* ---------- Languette à tirer : le bouton du livre ---------- */
+.btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .5em; min-height: 52px; padding: 0 34px 0 24px;
+  font-weight: 900; font-size: 18px; letter-spacing: .01em; color: var(--encre); background: var(--orange);
+  border-radius: 3px 26px 26px 3px; box-shadow: var(--dure); transition: transform .08s ease, box-shadow .08s ease;
+}
+/* Le pli en pointillés, côté fente, et le trou du doigt au bout de la languette. */
+.btn::before { content: ''; position: absolute; left: 10px; top: 9px; bottom: 9px; border-left: 2px dashed rgba(42, 22, 69, .4); pointer-events: none; }
+.btn::after { content: ''; position: absolute; right: 11px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: var(--ombre); box-shadow: inset -2px -2px 0 rgba(255, 244, 220, .35); pointer-events: none; }
+/* On tire : la languette glisse vers la droite et se rapproche de la page. */
+.btn:active { transform: translate(5px, 3px); box-shadow: 1px 2px 0 var(--ombre); }
+.btn.secondaire { background: var(--papier); }
+/* Languette principale de l'accueil : la seule grande, sous le pouce, sortie de sa fente. */
+.btn.principal {
+  min-width: 264px; max-width: calc(100vw - 32px); min-height: 64px; padding: 0 44px 0 30px; border-left: 8px solid var(--ombre); border-radius: 4px 32px 32px 4px;
+  font-family: var(--titre); font-weight: 400; font-size: 22px; box-shadow: 5px 6px 0 var(--ombre);
+}
+.btn.principal::before { left: 12px; top: 11px; bottom: 11px; }
+.btn.principal::after { right: 14px; width: 16px; height: 16px; margin-top: -8px; }
+.btn.principal[data-long] { font-size: 17px; }
+/* Action rare (export du rejeu) : un simple lien, aussi haut qu'un bouton (cible du doigt, même pendant l'entrée de la fenêtre). */
+.btn.discret { min-height: 52px; padding: 0 16px; font-size: 14px; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; background: none; box-shadow: none; }
+.btn.discret::before, .btn.discret::after { content: none; }
+.btn.discret:active { transform: none; box-shadow: none; opacity: .8; }
+.btn[disabled], .btn.off { color: rgba(42, 22, 69, .6); background: var(--papier-3); box-shadow: 2px 3px 0 var(--ombre); pointer-events: none; }
+.btn .ico { font-size: 1.15em; }
+
+/* ---------- Coin corné : petit carré de papier (retour, pause, vitesse, fermer) ---------- */
+.corne {
+  width: 48px; height: 48px; flex: none; display: grid; place-items: center; font-size: 22px; color: var(--encre); border-radius: 4px;
+  background: linear-gradient(225deg, var(--papier-3) 0 10px, var(--papier) 10.5px); box-shadow: var(--dure-petite); transition: transform .08s ease, box-shadow .08s ease;
+}
+.corne:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ombre); }
+
+/* ---------- Onglets du livre : la navigation de l'accueil ---------- */
+.onglet {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 60px; padding: 4px 2px 8px; border-radius: 12px 12px 0 0;
+  font-weight: 900; font-size: 12.5px; color: var(--encre); background: var(--papier); box-shadow: 3px 0 0 var(--ombre); transition: transform .08s ease;
+}
+.onglet:nth-child(even) { background: var(--anis); }
+.onglet .ico { font-size: 21px; }
+.onglet:active { transform: translateY(5px); }
+
+/* ---------- Étiquettes de papier (prix, compteurs, mots-clés) ---------- */
+.tag { font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 3px; color: var(--encre); background: var(--anis); }
+.tag.fort { background: var(--orange); }
+.compteur { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px 5px 8px; border-radius: 3px; font-weight: 900; color: var(--encre); background: var(--anis); box-shadow: var(--dure-petite); transform: rotate(2deg); }
+.compteur .ico { font-size: 20px; }
+
+/* ---------- Un panneau se déplie : sa moitié basse, rabattue sur le haut, bascule autour du pli ---------- */
+@keyframes volet { from { transform: perspective(900px) rotateX(-176deg); } }

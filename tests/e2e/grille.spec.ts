@@ -5,7 +5,7 @@ import { tapSlot } from './captures';
 import { measureContrast, smallTargets } from './contraste';
 
 /**
- * Grille tirée du top 10 mobile, mesurée sur le téléphone émulé : accueil à un seul gros bouton sous
+ * Grille tirée du top 10 mobile, mesurée sur le téléphone émulé : accueil à une seule grande languette sous
  * le pouce, deux touchers au plus avant de jouer, premier geste guidé par la main fantôme en moins
  * de 10 s (puis plus jamais), contrastes réels des textes, cibles d'au moins 44 px, victoire qui
  * arrive en file et défaite qui dit pourquoi.
@@ -47,14 +47,19 @@ for (const vp of [{ width: 412, height: 915 }, { width: 360, height: 640 }, { wi
     await page.setViewportSize(vp);
     await fresh(page);
     await expect(page.getByTestId('ecran-titre')).toBeVisible();
-    // Un seul bouton d'action, doré ; le reste (niveaux, atelier, bestiaire, réglages) est discret.
+    // Une seule languette d'action, orange ; le reste (niveaux, atelier, bestiaire, réglages) : quatre onglets du livre.
     const hero = page.locator('[data-principal]');
     await expect(hero).toHaveCount(1);
-    await expect(hero).toHaveText('Jouer');
+    await expect(hero).toHaveText('Déplier');
     await expect(page.locator('[data-testid="ecran-titre"] .btn')).toHaveCount(1);
-    await expect(page.locator('[data-testid="ecran-titre"] .btn-discret')).toHaveCount(4);
-    expect(await hero.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain('rgb(255, 200, 87)');
-    for (const b of await page.locator('.btn-discret').all()) expect(await b.evaluate((el) => getComputedStyle(el).backgroundImage)).toBe('none');
+    await expect(page.locator('[data-testid="ecran-titre"] .onglet')).toHaveCount(4);
+    // L'orange est la seule couleur d'action : en aplat (plus aucun dégradé), et jamais sur un onglet.
+    expect(await hero.evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).backgroundImage])).toEqual(['rgb(245, 138, 42)', 'none']);
+    for (const b of await page.locator('.onglet').all()) {
+      const [couleur, image] = await b.evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).backgroundImage]);
+      expect(couleur).not.toBe('rgb(245, 138, 42)');
+      expect(image).toBe('none');
+    }
     // Centré entre 72 et 79 % de la hauteur, au moins 240 × 52.
     const b = (await hero.boundingBox())!;
     const centre = (b.y + b.height / 2) / vp.height;
@@ -64,7 +69,7 @@ for (const vp of [{ width: 412, height: 915 }, { width: 360, height: 640 }, { wi
     expect(b.height).toBeGreaterThanOrEqual(52);
     expect(Math.abs(b.x + b.width / 2 - vp.width / 2)).toBeLessThanOrEqual(1);
     // Rien ne se chevauche ni ne déborde.
-    const small = await page.locator('.btn-discret').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as { top: number; left: number; right: number; bottom: number }));
+    const small = await page.locator('.onglet').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as { top: number; left: number; right: number; bottom: number }));
     for (const s of small) {
       expect(s.top).toBeGreaterThan(b.y + b.height + 5);
       expect(s.left).toBeGreaterThanOrEqual(0);
@@ -83,7 +88,7 @@ test('grille : deux touchers avant de jouer, premier geste guidé en moins de 10
   await page.goto('/');
   let taps = 0;
 
-  // Toucher 1 : « Jouer » lance le niveau 1, sans carte ni écran intermédiaire.
+  // Toucher 1 : « Déplier » lance le niveau 1, sans carte ni écran intermédiaire.
   await page.locator('[data-principal]').tap();
   taps++;
   await expect(page.getByTestId('dialogue')).toBeVisible();
@@ -107,9 +112,9 @@ test('grille : deux touchers avant de jouer, premier geste guidé en moins de 10
   const hb = (await hand.boundingBox())!;
   expect(hb.y).toBeGreaterThan(0);
   expect(hb.y + hb.height).toBeLessThan(view.height);
-  // La consigne (brun sur crème) est lisible.
+  // La consigne (encre sur bandelette anis) est lisible.
   const label = await page.getByTestId('consigne-guide').evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el).backgroundColor]);
-  expect(label).toEqual(['rgb(58, 29, 16)', 'rgb(243, 227, 195)']);
+  expect(label).toEqual(['rgb(42, 22, 69)', 'rgb(185, 227, 75)']);
 
   // Premier geste : toucher en plein sur la main ouvre le balcon (elle ne vole aucun toucher).
   await page.touchscreen.tap(hb.x + hb.width / 2, hb.y + hb.height / 2);

@@ -1,0 +1,71 @@
+/* ---------- Fenêtres : des feuillets qui se déplient par-dessus la page ---------- */
+/* Une fenêtre ouverte recouvre la partie : le HUD, hors d'atteinte, s'efface jusqu'à sa fermeture. */
+#ui:has(.voile) .hud, #ui:has(.voile) .hud .appel { visibility: hidden !important; }
+.voile { pointer-events: auto; position: absolute; inset: 0; background: rgba(31, 15, 54, .8); display: flex; align-items: center; justify-content: center; padding: 20px; animation: fondu .2s ease both; }
+@keyframes fondu { from { opacity: 0; } }
+/*
+ * La feuille est pliée en deux : la moitié haute est posée, la moitié basse se déplie autour du pli.
+ * Le contenu, lui, ne tourne pas (ses cibles gardent leur taille pendant l'ouverture) : il apparaît.
+ * Deux épaisseurs de carton sous la feuille : orange, puis l'ombre.
+ */
+.modale { z-index: 0; width: min(400px, 100%); padding: 22px 20px 20px; text-align: center; background: none; box-shadow: none; }
+.modale::before, .modale::after { content: ''; position: absolute; left: 0; right: 0; z-index: -1; background: var(--papier); box-shadow: 5px 5px 0 var(--orange), 10px 11px 0 var(--ombre); }
+.modale::before { top: 0; bottom: 50%; border-radius: 5px 5px 0 0; }
+/* La marque du pli : un trait d'ombre en haut de la moitié basse. */
+.modale::after { top: 50%; bottom: 0; border-radius: 0 0 5px 5px; border-top: 2px solid var(--papier-2); transform-origin: 50% 0; animation: volet .34s cubic-bezier(.3, 1.25, .5, 1) both; }
+.modale > * { animation: fondu .18s .14s ease both; }
+.modale h3 { margin: 0 0 8px; font-family: var(--titre); font-size: 26px; font-weight: 400; line-height: 1.2; color: var(--violet); }
+.modale p { margin: 0 0 16px; font-weight: 700; line-height: 1.4; }
+.modale .pile { display: flex; flex-direction: column; gap: 14px; padding-right: 5px; }
+.modale .duo { display: flex; gap: 14px; }
+.modale .duo .btn { flex: 1; min-height: 48px; padding: 0 28px 0 18px; font-size: 16px; }
+/* Sur le papier crème, les languettes secondaires portent un liseré violet. */
+.modale .btn.secondaire { box-shadow: inset 0 0 0 2px var(--violet), var(--dure); }
+.modale .btn.secondaire:active { box-shadow: inset 0 0 0 2px var(--violet), 1px 2px 0 var(--ombre); }
+/* Fin de partie : les éléments arrivent en file, un toutes les 300 ms (rang --i), la récompense en dernier. */
+.file > [style*="--i"] { animation: arrive .38s cubic-bezier(.3,1.4,.5,1) both; animation-delay: calc(var(--i) * .3s); }
+@keyframes arrive { from { opacity: 0; transform: translateY(12px) scale(.96); } }
+.modale .exploit, .modale .pourquoi { font-weight: 900; }
+.modale .regle { font-size: 14px; }
+/* Ce qui attend le joueur : une bandelette anis collée de travers. */
+.modale .suite-recompense { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 16px; padding: 8px 12px; border-radius: 3px; text-align: left; font-size: 14px; font-weight: 900; line-height: 1.3; color: var(--encre); background: var(--anis); box-shadow: var(--dure-petite); transform: rotate(-1.2deg); }
+.suite-recompense .ico { flex: none; font-size: 20px; }
+@media (max-height: 700px) {
+  .modale { padding: 16px 16px 14px; }
+  .modale p { margin-bottom: 10px; }
+  .modale .pile { gap: 12px; }
+  .grosses-etoiles { font-size: 40px; margin: 2px 0 8px; }
+  .bilan { margin-bottom: 10px; }
+  .bilan div { padding: 5px 8px; }
+  .modale .suite-recompense { margin-bottom: 12px; }
+}
+.grosses-etoiles { display: flex; justify-content: center; gap: 8px; margin: 6px 0 14px; font-size: 54px; color: var(--papier-3); }
+.grosses-etoiles .on { color: var(--orange); filter: drop-shadow(3px 3px 0 var(--encre)); animation: etoile .5s cubic-bezier(.3,1.8,.5,1) both; }
+@keyframes etoile { from { transform: scale(0) rotate(-40deg); } }
+.bilan { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+.bilan div { padding: 8px; border-radius: 2px; background: var(--papier-2); font-size: 12px; font-weight: 800; }
+.bilan b { display: block; font-size: 19px; font-weight: 900; }
+.cartes-etage { display: flex; flex-direction: column; gap: 12px; padding-right: 4px; }
+.carte-etage { display: flex; align-items: center; gap: 12px; padding: 10px 12px; text-align: left; width: 100%; border-radius: 4px; color: var(--encre); background: var(--papier-2); box-shadow: inset 0 0 0 2px var(--violet), var(--dure); animation: glisse .3s ease both; }
+@keyframes glisse { from { transform: translateY(14px); opacity: 0; } }
+.carte-etage:nth-child(2) { animation-delay: .07s; }
+.carte-etage:nth-child(3) { animation-delay: .14s; }
+.carte-etage:active { transform: translate(3px, 4px); box-shadow: inset 0 0 0 2px var(--violet), 1px 1px 0 var(--ombre); }
+.carte-etage img { width: 64px; height: 64px; object-fit: contain; }
+.carte-etage .nom { font-family: var(--titre); font-size: 15px; color: var(--violet); }
+.carte-etage .eff { font-size: 13px; font-weight: 700; }
+
+/* ---------- Lumi (dialogue) et fiche de nouvelle Brumâme ---------- */
+.dialogue { position: absolute; left: 0; right: 0; bottom: calc(100px + var(--safe-bot)); display: flex; align-items: flex-end; padding: 0 12px 0 10px; animation: monte2 .35s ease both; pointer-events: auto; }
+@keyframes monte2 { from { transform: translateY(30px); opacity: 0; } }
+/* Lumi est une figurine découpée : liseré de papier et ombre franche. */
+.dialogue img { width: 120px; height: 150px; object-fit: contain; object-position: bottom; flex: none; margin-right: -14px; filter: drop-shadow(1.5px 0 0 var(--papier)) drop-shadow(-1.5px 0 0 var(--papier)) drop-shadow(0 -1.5px 0 var(--papier)) drop-shadow(4px 4px 0 var(--ombre)); position: relative; z-index: 1; }
+/* Sa réplique : un feuillet à onglet (son nom dépasse en haut), pas une bulle. */
+.dialogue .bulle { flex: 1; padding: 16px 16px 12px 24px; margin-bottom: 14px; font-size: 15px; line-height: 1.4; font-weight: 700; transform: rotate(-1deg); }
+.dialogue .qui { position: absolute; left: 22px; bottom: 100%; padding: 1px 12px 0; border-radius: 8px 8px 0 0; font-family: var(--titre); font-size: 14px; color: var(--encre); background: var(--orange); }
+/* Le rappel bat doucement sans jamais devenir illisible (contraste tenu au creux du battement). */
+.dialogue .suite { display: block; margin-top: 6px; text-align: right; font-size: 12px; font-weight: 900; color: var(--encre); opacity: 1; animation: clignote 1.2s ease infinite; }
+@keyframes clignote { 50% { opacity: .8; } }
+.nouvelle img { width: 150px; height: 130px; object-fit: contain; margin: 4px auto 8px; display: block; filter: drop-shadow(4px 5px 0 rgba(31, 15, 54, .3)); animation: flotteb 2.4s ease-in-out infinite; }
+@keyframes flotteb { 50% { transform: translateY(-8px); } }
+.nouvelle .surtitre { display: inline-block; padding: 2px 12px; border-radius: 3px; font-weight: 900; letter-spacing: .2em; text-transform: uppercase; font-size: 12px; color: var(--anis); background: var(--encre); transform: rotate(-2deg); }

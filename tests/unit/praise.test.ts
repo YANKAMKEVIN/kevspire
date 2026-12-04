@@ -107,17 +107,17 @@ describe('fin de partie : ce qui attend le joueur', () => {
 });
 
 describe('accueil : un seul bouton d’action', () => {
-  it('« Jouer » pour un nouveau joueur, puis « Niveau N », « Reprendre », et l’Ascension en fin de campagne', () => {
+  it('« Déplier » pour un nouveau joueur, puis « Déplier le niveau N », « Rouvrir », et l’Ascension en fin de campagne', () => {
     const save = defaultSave();
-    expect(homeAction(save)).toEqual({ kind: 'niveau', levelId: 1, label: 'Jouer' });
+    expect(homeAction(save)).toEqual({ kind: 'niveau', levelId: 1, label: 'Déplier' });
     save.levels['1'] = { stars: 3, bestLives: 20 };
-    expect(homeAction(save)).toEqual({ kind: 'niveau', levelId: 2, label: 'Niveau 2' });
+    expect(homeAction(save)).toEqual({ kind: 'niveau', levelId: 2, label: 'Déplier le niveau 2' });
     save.run = createGame(2, 1);
-    expect(homeAction(save)).toEqual({ kind: 'reprendre', label: 'Reprendre · Niveau 2' });
+    expect(homeAction(save)).toEqual({ kind: 'reprendre', label: 'Rouvrir · Niveau 2' });
     save.run = createGame(ENDLESS_ID, 1);
-    expect(homeAction(save).label).toBe('Reprendre · Ascension');
+    expect(homeAction(save).label).toBe('Rouvrir · Ascension');
     save.run = null;
     for (const l of LEVELS) save.levels[String(l.id)] = { stars: 1, bestLives: 1 };
-    expect(homeAction(save)).toEqual({ kind: 'niveau', levelId: ENDLESS_ID, label: 'Ascension infinie' });
+    expect(homeAction(save)).toEqual({ kind: 'niveau', levelId: ENDLESS_ID, label: 'Déplier l’Ascension' });
   });
 });

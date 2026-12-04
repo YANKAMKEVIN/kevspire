@@ -4,7 +4,6 @@ import { FLOORS } from '../data/floors';
 import type { GameState } from '../sim/state';
 import { assetUrl, h } from './dom';
 import { trapFocus } from './focus';
-import { icon } from './icons';
 
 const ENEMY_SPRITE: Partial<Record<EnemyKind, string>> = { mereBrume: 'mere_brume' };
 
@@ -15,7 +14,7 @@ export function modal(testid: string, ...children: (HTMLElement | null)[]): HTML
   const title = children.find((c) => c?.tagName === 'H3');
   if (title) title.id = `titre-fenetre-${++dialogId}`;
   const el = h('div', { class: 'voile', 'data-testid': testid, role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': title?.id },
-    h('div', { class: 'panel modale' }, ...children));
+    h('div', { class: 'feuillet modale' }, ...children));
   trapFocus(el);
   return el;
 }
@@ -30,7 +29,7 @@ export function pauseModal(onResume: () => void, onRestart: () => void, onQuit: 
     h('h3', {}, 'Pause'),
     h('p', {}, 'Les Brumâmes attendent… pas pour toujours.'),
     h('div', { class: 'pile' },
-      h('button', { class: 'btn', 'data-testid': 'continuer', onClick: onResume }, icon('play'), 'Continuer'),
+      h('button', { class: 'btn', 'data-testid': 'continuer', onClick: onResume }, 'Continuer'),
       h('button', { class: 'btn secondaire', onClick: onRestart }, 'Recommencer'),
       h('button', { class: 'btn secondaire', 'data-testid': 'quitter', onClick: onQuit }, 'Quitter (partie sauvegardée)'),
       onExport ? exportButton(onExport) : null,
@@ -73,7 +72,7 @@ export function lumiDialogue(text: string, onDone: () => void): HTMLElement {
   // Toute la bulle est un bouton : un toucher, Entrée ou Espace font continuer.
   const el = h('div', { class: 'dialogue', 'data-testid': 'dialogue', role: 'button', tabindex: '0', 'aria-label': `Lumi : ${text} Continuer` },
     h('img', { src: assetUrl('gardienne'), alt: '' }),
-    h('div', { class: 'panel bulle' }, h('div', { class: 'qui' }, 'Lumi'), text, h('span', { class: 'suite' }, 'Touche pour continuer')),
+    h('div', { class: 'feuillet bulle' }, h('div', { class: 'qui' }, 'Lumi'), text, h('span', { class: 'suite' }, 'Touche pour continuer')),
   );
   el.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -113,7 +112,7 @@ export function playbackEndModal(state: GameState, onAgain: () => void, onBack: 
     h('h3', {}, 'Fin du rejeu'),
     h('p', {}, `${outcome} · vies du Cœur ${state.lives}/${state.maxLives}. Ta progression n’a pas changé.`),
     h('div', { class: 'pile' },
-      h('button', { class: 'btn', 'data-testid': 'revoir', onClick: onAgain }, icon('play'), 'Revoir'),
+      h('button', { class: 'btn', 'data-testid': 'revoir', onClick: onAgain }, 'Revoir'),
       h('button', { class: 'btn secondaire', 'data-testid': 'retour-reglages', onClick: onBack }, 'Retour aux réglages'),
     ));
 }
