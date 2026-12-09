@@ -1,8 +1,13 @@
 {
-  "$comment": "Kit mobile : source de l'icône = l'illustration de l'écran titre (public/assets/fond_titre.webp), recadrée sur la Flèche et son Cœur d'Aube. appId et nom : capacitor.config.json.",
+  "$comment": "Kit mobile : source de l'icône = le logo choisi pour la vitrine (mobile/icone-vitrine.webp), en pleine icône. appId et nom : capacitor.config.json.",
   "icon": {
-    "background": "public/assets/fond_titre.webp",
-    "backgroundCrop": { "left": 0, "top": 400, "width": 900, "height": 900 },
+    "background": "mobile/icone-vitrine.webp",
+    "backgroundCrop": {
+      "left": 0,
+      "top": 0,
+      "width": 1024,
+      "height": 1024
+    },
     "color": "#1b2340"
   }
 }

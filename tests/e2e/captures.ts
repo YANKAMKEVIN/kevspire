@@ -29,7 +29,7 @@ export async function shot(page: Page, name: string): Promise<void> {
 export async function freshStart(page: Page, path = '/'): Promise<void> {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await expect(page).toHaveTitle(/Kevspire/);
+  await expect(page).toHaveTitle(/Tour Ultime/);
   await page.evaluate(() => localStorage.clear());
   await page.goto(path);
 }

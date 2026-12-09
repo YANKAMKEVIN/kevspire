@@ -50,7 +50,7 @@ test.beforeEach(async ({ page }) => {
     Object.defineProperty(navigator, 'getGamepads', { value: () => [pad, null, null, null] });
   });
   await page.goto('/');
-  await expect(page).toHaveTitle(/Kevspire/);
+  await expect(page).toHaveTitle(/Tour Ultime/);
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await expect(page.getByTestId('ecran-titre')).toBeVisible();

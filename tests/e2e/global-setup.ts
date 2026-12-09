@@ -8,7 +8,7 @@ export default async function globalSetup(config: FullConfig): Promise<void> {
   const base = config.projects[0]?.use.baseURL;
   if (!base) throw new Error('baseURL manquante dans playwright.config.ts');
   const html = await (await fetch(base)).text();
-  if (!/<title>Kevspire<\/title>/.test(html)) {
+  if (!/<title>Tour Ultime/.test(html)) {
     throw new Error(`${base} ne sert pas Kevspire : un autre serveur occupe ce port (choisir PW_PORT=5xxx).`);
   }
 }
