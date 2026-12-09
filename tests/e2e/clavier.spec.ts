@@ -24,7 +24,7 @@ async function tabTo(page: Page, testid: string): Promise<void> {
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
-  await expect(page).toHaveTitle(/Kevspire/);
+  await expect(page).toHaveTitle(/Tour Ultime/);
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await expect(page.getByTestId('ecran-titre')).toBeVisible();

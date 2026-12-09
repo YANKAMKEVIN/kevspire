@@ -13,7 +13,7 @@ interface Win {
 
 async function fresh(page: Page, path = '/'): Promise<void> {
   await page.goto('/');
-  await expect(page).toHaveTitle(/Kevspire/);
+  await expect(page).toHaveTitle(/Tour Ultime/);
   await page.evaluate(() => localStorage.clear());
   await page.goto(path);
 }

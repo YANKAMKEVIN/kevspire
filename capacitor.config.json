@@ -1,6 +1,6 @@
 {
   "appId": "dev.kevin.kevspire",
-  "appName": "Kevspire",
+  "appName": "Tour Ultime",
   "webDir": "dist",
   "backgroundColor": "#1b2340",
   "loggingBehavior": "debug",
@@ -10,6 +10,9 @@
     "captureInput": false
   },
   "plugins": {
-    "SystemBars": { "insetsHandling": "disable", "hidden": true }
+    "SystemBars": {
+      "insetsHandling": "disable",
+      "hidden": true
+    }
   }
 }
