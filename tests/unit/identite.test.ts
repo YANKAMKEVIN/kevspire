@@ -129,7 +129,7 @@ describe('écran titre : le livre ouvert', () => {
     expect(popup.querySelectorAll('.luciole').length).toBeGreaterThanOrEqual(6);
     // Le titre n'est plus centré sur une affiche : collé en haut à gauche de la page.
     expect(css('identite/livre.css')).toMatch(/\.logo \{[^}]*left:[^}]*text-align: left;/);
-    expect(ecran.querySelector('.logo h1')?.textContent).toBe('Kevspire');
+    expect(ecran.querySelector('.logo h1')?.textContent).toBe('Tour Ultime');
     expect(ecran.querySelector('.logo .sous')?.textContent).toBe('La tour des lucioles');
   });
 

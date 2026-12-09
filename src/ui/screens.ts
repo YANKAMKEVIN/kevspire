@@ -42,7 +42,7 @@ export function renderTitle(root: HTMLElement, api: AppApi): void {
       h('div', { class: 'page-bas' }),
       h('div', { class: 'pli' }),
       popUpScene(),
-      h('div', { class: 'logo' }, h('h1', {}, 'Kevspire'), h('div', { class: 'sous' }, 'La tour des lucioles')),
+      h('div', { class: 'logo' }, h('h1', {}, 'Tour Ultime'), h('div', { class: 'sous' }, 'La tour des lucioles')),
       // Une seule grande languette, sous le pouce : on la tire et la partie se déplie.
       h('div', { class: 'titre-action' },
         h('button', {
