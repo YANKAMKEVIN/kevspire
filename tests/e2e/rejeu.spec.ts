@@ -124,7 +124,7 @@ test('un fichier abîmé ou trafiqué est refusé ou signalé, sans planter', as
   await expect(page.getByTestId('revoir-rejeu')).toHaveCount(0);
 
   await openReplay(page, JSON.stringify({ format: 'autre-jeu', replay: {} }));
-  await expect(result).toContainText('pas un rejeu Kevspire');
+  await expect(result).toContainText('pas un rejeu de Tour Ultime');
 
   // Un vrai rejeu (partie neuve, aucune commande) dont l'empreinte a été modifiée.
   await page.goto('/?level=1&seed=1');

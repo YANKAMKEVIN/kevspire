@@ -93,7 +93,7 @@ export class App implements AppApi {
   async start(): Promise<void> {
     const bar = h('i', { style: 'width:0%' });
     this.ui.replaceChildren(h('div', { class: 'chargement' }, h('div', {},
-      h('div', { class: 'nom' }, 'Kevspire'),
+      h('div', { class: 'nom' }, 'Tour Ultime'),
       h('div', { class: 'barre' }, bar))));
     await Promise.all([
       this.assets.load((d, t) => { bar.style.width = `${(d / t) * 100}%`; }),

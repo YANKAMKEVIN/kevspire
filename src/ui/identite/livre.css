@@ -48,7 +48,7 @@
 
 /* ---------- Titre : lettres découpées, collées de travers en haut à gauche ---------- */
 .logo { position: absolute; left: calc(18px + var(--safe-g)); top: calc(3.6vh + var(--safe-top)); text-align: left; transform: rotate(-4deg); transform-origin: 0 100%; }
-.logo h1 { margin: 0; font-family: var(--titre); font-weight: 400; font-size: clamp(42px, 14.5vw, 72px); line-height: 1.05; letter-spacing: .01em; color: var(--papier); text-shadow: 3px 3px 0 var(--orange), 6px 7px 0 var(--ombre); }
+.logo h1 { margin: 0; font-family: var(--titre); font-weight: 400; font-size: clamp(36px, 11.5vw, 62px); line-height: 1.05; letter-spacing: .01em; color: var(--papier); text-shadow: 3px 3px 0 var(--orange), 6px 7px 0 var(--ombre); }
 .logo .sous { display: inline-block; margin: 6px 0 0 4px; padding: 3px 10px; border-radius: 3px; font-weight: 900; font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--encre); background: var(--anis); box-shadow: var(--dure-petite); transform: rotate(5.5deg); transform-origin: 0 50%; }
 
 /* La languette principale est centrée à 75,5 % de la hauteur (zone du pouce : entre 72 et 79 %). */
@@ -70,7 +70,7 @@
   .popup { right: 50%; top: 96%; }
   .page-bas { left: 50%; top: 0; }
   .logo { left: calc(50% + 34px); top: calc(7vh + var(--safe-top)); }
-  .logo h1 { font-size: clamp(38px, 12vh, 54px); }
+  .logo h1 { font-size: clamp(32px, 10vh, 46px); }
   .titre-action { left: 50%; top: 57%; }
   .btn.principal { min-height: 56px; }
   .titre-plus { left: 75%; width: min(380px, calc(50vw - 28px - var(--safe-d))); }

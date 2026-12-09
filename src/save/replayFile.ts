@@ -71,10 +71,10 @@ export function decodeReplay(text: string): DecodeResult {
   try {
     raw = JSON.parse(text);
   } catch {
-    return { ok: false, reason: 'Ce fichier n’est pas un rejeu Kevspire (JSON illisible).' };
+    return { ok: false, reason: 'Ce fichier n’est pas un rejeu de Tour Ultime (JSON illisible).' };
   }
   if (!isObj(raw) || raw.format !== REPLAY_FORMAT || !isObj(raw.replay)) {
-    return { ok: false, reason: 'Ce fichier n’est pas un rejeu Kevspire.' };
+    return { ok: false, reason: 'Ce fichier n’est pas un rejeu de Tour Ultime.' };
   }
   const r = raw.replay;
   if (r.version !== 1) return { ok: false, reason: 'Rejeu écrit par une autre version du jeu.' };
